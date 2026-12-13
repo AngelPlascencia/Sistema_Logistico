@@ -1,0 +1,7 @@
+.initial-setup-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:28px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink)}
+.initial-setup-dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+.initial-setup-dialog header h2{margin:4px 0 16px;font-size:24px;line-height:1.2}.initial-setup-dialog header p{margin:0}
+.initial-setup-dialog form{display:grid;gap:16px;margin-top:22px}.initial-setup-dialog label{display:grid;gap:8px;min-width:0}.initial-setup-dialog input{width:100%;min-width:0}
+.initial-setup-dialog footer{margin-top:4px}.initial-setup-dialog .actions{display:flex;gap:10px;flex-wrap:wrap}.initial-setup-dialog .field-hint{margin:0}.initial-setup-dialog [role=status]:empty{display:none}.initial-setup-dialog [role=status]{margin:18px 0}
+.initial-setup-dialog>button{margin-top:18px}.initial-setup-dialog [hidden]{display:none!important}
+@media(max-width:540px){.initial-setup-dialog{padding:20px}.initial-setup-dialog footer button{width:100%;justify-content:center}}

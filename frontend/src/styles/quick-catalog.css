@@ -1,0 +1,5 @@
+.catalog-shortcut{align-self:flex-start;margin-top:6px;padding:6px 10px;font-size:12px;min-height:32px;gap:6px}
+.quick-catalog-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);padding:0}
+.quick-catalog-dialog::backdrop{background:#0006}
+.quick-catalog-dialog form{padding:20px}.quick-catalog-dialog .row{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-catalog-dialog footer{margin-top:20px}
+@media(max-width:540px){.quick-catalog-dialog .row{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,53 @@
+/* Common workspace for every profile. */
+.icon-action { display:inline-flex; align-items:center; justify-content:center; width:36px; min-width:36px; height:36px; padding:8px!important; vertical-align:middle; border-radius:8px; }
+.icon-action svg { width:18px; height:18px; flex:none; pointer-events:none; }
+.icon-action:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+td:has(.icon-action) { white-space:nowrap; }
+td .icon-action + .icon-action { margin-left:4px; }
+ .wb-optional > summary { padding:14px 16px; cursor:pointer; color:var(--muted); font-size:12px; font-weight:600; }
+#wb-fields.wb-capture-grid { display:grid; grid-template-columns:minmax(230px,.7fr) minmax(0,1.3fr); gap:14px 20px; align-items:start; }
+#wb-fields > .form-section { margin:0; padding:12px 0; min-width:0; }
+#wb-fields .row { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+#wb-fields label { font-size:11px; gap:5px; min-width:0; }
+#wb-fields input:not([type='checkbox']), #wb-fields select { min-height:36px; padding:8px 10px; font-size:12px; }
+#wb-fields textarea { min-height:58px; padding:8px 10px; font-size:12px; }
+#wb-fields .wb-scan-section { grid-column:1; grid-row:1 / span 2; background:var(--raised); padding:14px; border-radius:10px; }
+#wb-fields .wb-scan-section > .row, #wb-photo-editor > .row { grid-template-columns:1fr; }
+#wb-fields .wb-unit-section { grid-column:2; }
+#wb-fields .wb-weight-section { grid-column:2; }
+#wb-fields .wb-cargo-section, #wb-fields .wb-optional, #wb-fields .form-foot { grid-column:1 / -1; }
+#wb-fields .wb-optional { border-top:1px solid var(--line); }
+#wb-fields .wb-optional .form-section { margin:0; padding:8px 0 12px; }
+#wb-fields .wb-optional:has(.simple-hidden) { display:none; }
+#wb-photo-preview { max-height:250px; max-width:100%; width:auto; height:auto; margin:8px auto; border:1px solid var(--line); border-radius:6px; }
+#wb-photo-size { font-size:10px; margin:5px 0; }
+#wb-photo-editor > .field-hint { font-size:11px; margin:6px 0; }
+.wb-crop-controls[hidden], #wb-ocr-progress[hidden] { display:none!important; }
+.wb-ocr-feedback { min-width:0; width:100%; }
+#wb-ocr-status { color:var(--muted); font-size:11px; line-height:1.5; margin:8px 0; }
+#wb-ocr-progress { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--surface); border:1px solid var(--line); border-radius:8px; }
+#wb-ocr-progress progress { appearance:none; border:0; border-radius:5px; width:100%; height:6px; overflow:hidden; background:var(--line); accent-color:var(--accent); }
+#wb-ocr-progress progress::-webkit-progress-bar { background:var(--line); border-radius:5px; }
+#wb-ocr-progress progress::-webkit-progress-value { background:var(--accent); border-radius:5px; transition:width .2s; }
+#wb-ocr-progress progress::-moz-progress-bar { background:var(--accent); border-radius:5px; }
+#wb-ocr-progress progress:indeterminate { animation:ocr-loading 1.2s ease-in-out infinite alternate; }
+#wb-ocr-progress > span { color:var(--accent); font:600 11px var(--font-sans); min-width:32px; text-align:right; }
+@keyframes ocr-loading { to { opacity:.4; } }
+@media(prefers-reduced-motion:reduce) { #wb-ocr-progress progress { animation:none; transition:none; } }
+@media(max-width:1100px) { #wb-fields .row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:750px) {
+ #wb-fields.wb-capture-grid { grid-template-columns:1fr; }
+ #wb-fields .wb-scan-section, #wb-fields .wb-unit-section, #wb-fields .wb-weight-section { grid-column:1; grid-row:auto; }
+ #wb-photo-preview { max-height:200px; }
+}
+
+@media(max-width:750px) { .icon-action { width:44px; min-width:44px; height:44px; } }
+
+#wb-fields .wb-scan-section { grid-row:auto; }
+.wb-entry-column { grid-column:2; min-width:0; display:grid; gap:14px; }
+#wb-fields .wb-entry-column > .form-section { grid-column:auto; margin:0; padding:12px 0; min-width:0; }
+#wb-fields .wb-entry-column .wb-load-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#wb-photo-editor details > summary, #wb-ocr-panel details > summary { cursor:pointer; font-size:11px; color:var(--muted); padding:10px 0; }
+#wb-photo-editor .wb-reading-options .row { grid-template-columns:1fr; }
+#wb-ocr-panel > .wb-checkbox { margin-top:10px; }
+@media(max-width:750px) { .wb-entry-column { grid-column:1; } }

@@ -1,0 +1,225 @@
+{
+  "products": [
+    {
+      "code": "PRD-001",
+      "name_es": "Lenteja",
+      "peso_mt_por_palet": 1,
+      "piezas_por_palet": 40,
+      "product_type": "REGULAR",
+      "unidad": "PIEZAS",
+      "active": true,
+      "largo_m": 1.1,
+      "ancho_m": 1.2,
+      "alto_m": 1.4
+    },
+    {
+      "code": "PRD-002",
+      "name_es": "Harina de maíz",
+      "peso_mt_por_palet": 1,
+      "piezas_por_palet": 40,
+      "product_type": "REGULAR",
+      "unidad": "PIEZAS",
+      "active": true,
+      "largo_m": 1.1,
+      "ancho_m": 1.2,
+      "alto_m": 1.4
+    },
+    {
+      "code": "PRD-003",
+      "name_es": "Frijol",
+      "peso_mt_por_palet": 0.9,
+      "piezas_por_palet": 36,
+      "product_type": "REGULAR",
+      "unidad": "PIEZAS",
+      "active": true,
+      "largo_m": 1.1,
+      "ancho_m": 1.2,
+      "alto_m": 1.4
+    }
+  ],
+  "warehouses": [
+    {
+      "code": "ALM-01",
+      "name": "Bodega 1",
+      "type": "ALMACEN",
+      "active": true
+    },
+    {
+      "code": "ALM-02",
+      "name": "Bodega 2",
+      "type": "ALMACEN",
+      "active": true
+    },
+    {
+      "code": "BUQ-01",
+      "name": "MV Carmita",
+      "type": "BUQUE",
+      "active": true
+    }
+  ],
+  "operations": [
+    {
+      "code": "OP-DEMO-01",
+      "buque_viaje": "MV Carmita · Viaje 01",
+      "terminal_muelle": "Muelle 3",
+      "estado": "ACTIVA",
+      "responsable": "ADMIN",
+      "fecha_inicio": "2026-11-08"
+    }
+  ],
+  "users": [
+    {
+      "username": "ADMIN",
+      "role": "ADMIN",
+      "active": true,
+      "simplified": false,
+      "permissions": [
+        "recepcion",
+        "bascula",
+        "carga"
+      ],
+      "database_epoch": "demo-local"
+    },
+    {
+      "username": "BODEGA2",
+      "role": "OPERADOR",
+      "active": true,
+      "simplified": true,
+      "operation_code": "OP-DEMO-01",
+      "permissions": [
+        "recepcion",
+        "bascula",
+        "carga"
+      ]
+    }
+  ],
+  "movements": [
+    {
+      "folio_operacion": "OP-DEMO-01",
+      "folio_producto": "PRD-001",
+      "bodega_destino_id": "ALM-01",
+      "palets": 25,
+      "piezas": 1000,
+      "peso_mt": 25,
+      "fecha": "2026-11-08",
+      "id": "10000000-0000-4000-8000-000000000001",
+      "hora": "09:00",
+      "estado": "VALIDO",
+      "tipo_movimiento": "RECEPCION BODEGA",
+      "responsable": "ADMIN",
+      "bodega_origen_id": null
+    },
+    {
+      "folio_operacion": "OP-DEMO-01",
+      "folio_producto": "PRD-002",
+      "bodega_destino_id": "ALM-01",
+      "palets": 1,
+      "piezas": 40,
+      "peso_mt": 1,
+      "fecha": "2026-11-08",
+      "id": "10000000-0000-4000-8000-000000000002",
+      "hora": "09:00",
+      "estado": "VALIDO",
+      "tipo_movimiento": "RECEPCION BODEGA",
+      "responsable": "ADMIN",
+      "bodega_origen_id": null
+    },
+    {
+      "folio_operacion": "OP-DEMO-01",
+      "folio_producto": "PRD-003",
+      "bodega_destino_id": "ALM-02",
+      "palets": 20,
+      "piezas": 720,
+      "peso_mt": 18,
+      "id": "10000000-0000-4000-8000-000000000003",
+      "fecha": "2026-11-08",
+      "hora": "09:00",
+      "estado": "VALIDO",
+      "tipo_movimiento": "RECEPCION BODEGA",
+      "responsable": "ADMIN",
+      "bodega_origen_id": null
+    },
+    {
+      "folio_operacion": "OP-DEMO-01",
+      "folio_producto": "PRD-001",
+      "bodega_origen_id": "ALM-01",
+      "bodega_destino_id": "BUQ-01",
+      "palets": 3,
+      "piezas": 120,
+      "peso_mt": 3,
+      "id": "10000000-0000-4000-8000-000000000004",
+      "fecha": "2026-11-08",
+      "hora": "09:00",
+      "estado": "VALIDO",
+      "tipo_movimiento": "CARGA A BUQUE",
+      "responsable": "ADMIN"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "revision": 2,
+      "estado": "ACTIVA",
+      "created_by": "ADMIN",
+      "updated_by": "ADMIN",
+      "data": {
+        "folio_bascula": "11310",
+        "fecha_entrada": "2026-11-08",
+        "hora_entrada": "08:00",
+        "fecha_salida": "2026-11-08",
+        "hora_salida": "09:15",
+        "placas": "DEMO-01",
+        "conductor": "Conductor de ejemplo",
+        "origen_destino": "ALMACÉN - BODEGA",
+        "transportista": "Transporte Demo",
+        "cliente_proveedor": "ASIPONA-PAJARITOS",
+        "producto": "Lenteja y harina de maíz",
+        "peso_bruto_kg": "43090",
+        "peso_tara_kg": "16530",
+        "peso_remisiones_kg": "26000",
+        "observaciones": "UNIDAD DE EJEMPLO",
+        "operacion": "OP-DEMO-01",
+        "bodega": "ALM-01",
+        "metodo": "PROPORCIONAL",
+        "lineas": [
+          {
+            "producto_code": "PRD-001",
+            "producto": "Lenteja",
+            "palets": 25,
+            "referencia_kg_palet": "1000",
+            "piezas_por_palet": 40,
+            "largo_m": "1.1",
+            "ancho_m": "1.2",
+            "alto_m": "1.4",
+            "id_palet_mixto": ""
+          },
+          {
+            "producto_code": "PRD-002",
+            "producto": "Harina de maíz",
+            "palets": 1,
+            "referencia_kg_palet": "1000",
+            "piezas_por_palet": 40,
+            "largo_m": "1.1",
+            "ancho_m": "1.2",
+            "alto_m": "1.4",
+            "id_palet_mixto": ""
+          }
+        ],
+        "numero_unidad": 1,
+        "fuente": "MANUAL",
+        "recepciones_ids": [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002"
+        ],
+        "peso_neto_kg": "26560"
+      }
+    }
+  ],
+  "plans": {},
+  "archives": [],
+  "fixed": {},
+  "palette": {
+    "fondo": "#ffffff",
+    "tinta": "#111111"
+  }
+}

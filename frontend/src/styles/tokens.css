@@ -1,0 +1,18 @@
+:root {
+ color-scheme:light;
+ --palette-background:#ffffff; --palette-ink:#111111;
+ --canvas:color-mix(in srgb,var(--palette-background) 98%,var(--palette-ink));
+ --surface:var(--palette-background); --input:var(--surface);
+ --raised:color-mix(in srgb,var(--surface) 95%,var(--palette-ink));
+ --ink:var(--palette-ink); --muted:color-mix(in srgb,var(--ink) 70%,var(--surface));
+ --subtle:var(--muted); --line:color-mix(in srgb,var(--ink) 14%,var(--surface));
+ --accent:var(--ink); --accent-hover:color-mix(in srgb,var(--ink) 85%,var(--surface));
+ --accent-soft:var(--raised); --accent-line:color-mix(in srgb,var(--ink) 30%,var(--surface));
+ --navy-950:var(--canvas); --navy-900:var(--surface); --navy-800:var(--raised);
+ --amber-400:var(--ink); --amber-300:var(--accent-hover);
+ --cyan:var(--ink); --cyan-soft:var(--raised); --positive:var(--ink); --positive-soft:var(--raised); --positive-line:var(--line);
+ --red:var(--ink); --red-soft:var(--raised); --red-line:var(--accent-line); --white:var(--surface);
+ --radius-sm:6px; --radius-md:10px; --radius-lg:12px;
+ --font-sans:'Inter',system-ui,sans-serif;
+ --shadow:none; --focus:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent);
+}

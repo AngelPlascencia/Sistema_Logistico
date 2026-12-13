@@ -1,0 +1,19 @@
+/* Visual foundation adapted from Bodega Pajaritos V4.7. */
+:root {
+ --palette-background:#fff; --palette-ink:#0f172a;
+ --canvas:#f1f5f9; --surface:#fff; --raised:#f8fafc;
+ --ink:#0f172a; --muted:#475569; --line:#cbd5e1;
+ --accent:#0284c7; --accent-hover:#0369a1; --accent-soft:#e0f2fe;
+ --positive:#166534; --positive-soft:#dcfce7;
+ --red:#b91c1c; --red-soft:#fee2e2;
+ --shadow:0 2px 8px #0b2a4a0a;
+}
+body {background:#f1f5f9;line-height:1.45}
+.card {border:1px solid #cbd5e1;background:#fff;border-radius:10px;box-shadow:0 2px 8px #0b2a4a08}
+button.primary {background:#0284c7;color:white;border-color:#0284c7}
+button.primary:hover {background:#0369a1}
+input,select,textarea {min-height:44px}
+:focus-visible {outline:3px solid #0284c7;outline-offset:3px}
+th {background:#f8fafc;color:#475569}
+@media(max-width:640px){.card{border-radius:8px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

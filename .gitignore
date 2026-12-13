@@ -1,0 +1,25 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+backups/
+exports/
+node_modules/
+frontend/dist/
+
+# Database backups contain private data and password hashes.
+*.alfaro
+*.dump
+
+# Local HTTPS runtime and certificates stay on each PC.
+local-pc-telefono/.runtime/
+*.key
+local-pc-telefono/caddy.exe

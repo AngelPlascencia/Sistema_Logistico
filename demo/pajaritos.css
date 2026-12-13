@@ -1,0 +1,102 @@
+#tasks{display:none}
+@media(min-width:1025px){
+ #spatial-navigation .main-nav,#spatial-navigation .port-links{display:none!important}
+ #spatial-navigation{background:#fff!important;padding:0 12px 16px!important;overflow:auto!important;gap:8px!important}
+ #spatial-navigation .brand{margin:0 -12px!important;padding:0 20px!important;background:#0b2a4a;color:white!important;height:64px;min-height:64px}
+ #spatial-navigation .brand strong{color:white!important}
+ #tasks{display:block}
+ #tasks section{padding:12px 0;border-bottom:1px solid #e2e8f0}
+ #tasks strong{display:block;padding:4px 12px 8px;color:#52667c;font-size:11px;text-transform:uppercase;letter-spacing:1.3px}
+ #tasks button:not([hidden]){display:flex;justify-content:flex-start;align-items:center;width:100%;gap:12px;min-height:40px;padding:8px 12px;background:white;color:#334155;border:0;border-radius:7px;font-size:14px;font-weight:600}
+ #tasks button:hover{background:#f1f5f9}
+ #tasks button[aria-current]{background:#e0f2fe;color:#075985;box-shadow:inset 4px 0 #0284c7}
+ #appShell .topbar{min-height:64px!important;height:64px!important;background:#0b2a4a!important}
+ #appShell #mainContent{padding:20px 24px!important}
+}
+#appShell .overview,#appShell .overview-content{gap:14px!important}
+#appShell .overview-heading h2{font-size:clamp(21px,2vw,28px);letter-spacing:-.6px}
+#appShell .overview-kpis>*{padding:16px!important;border-radius:10px!important;border-top:4px solid #0284c7!important}
+#appShell .overview-kpis>:first-child{border-top-color:#059669!important}
+#appShell .overview-kpis>:nth-child(3){border-top-color:#d97706!important}
+#appShell .overview-panel>header{background:#f8fafc;padding:14px 18px;border-bottom:1px solid #cbd5e1}
+#appShell :is(input,select,textarea):focus-visible{outline:3px solid #0284c7;outline-offset:2px}
+#initialSetupDialog h2{color:#0b2a4a}
+#initialSetupDialog{border-top:6px solid #0284c7}
+
+/* En móvil quedan la barra principal y las pestañas de cada módulo. */
+@media(min-width:1025px){
+ #mainContent [data-module-page="operacion"] > .module-tabs,
+ #mainContent .system-navigation:not(.settings-open),
+ #mainContent .system-navigation button:not([data-admin-settings]),
+ #mainContent .overview-heading .actions button:not(:first-child){display:none!important}
+}
+
+/* Densidad de captura. Las filas adicionales pueden crecer con los datos. */
+@media screen {
+ body:has(.demo-bar){padding-bottom:0!important}
+ #appShell .module-tabs,#appShell .wizard-steps{margin-bottom:6px;gap:5px}
+ #appShell .module-tabs button,#appShell .wizard-steps button{padding:6px 11px}
+}
+@media screen and (min-width:1025px){
+ #spatial-navigation .demo-bar{margin:0;padding:6px;gap:4px;justify-content:center;box-shadow:none;font-size:11px}
+ #spatial-navigation .demo-bar button{min-height:30px;padding:4px 7px}
+ #spatial-navigation .brand,#appShell .topbar{min-height:48px!important;height:48px!important}
+ #tasks section{padding:5px 0}
+ #tasks strong{padding:3px 10px}
+ #tasks button:not([hidden]){min-height:34px;padding:5px 10px}
+ #appShell #mainContent{padding:10px 16px!important}
+ #mainContent :is(button:not(.icon-button),select,input:not([type=checkbox],[type=radio],[type=file],[type=color])){min-height:34px;padding-block:5px}
+ #mainContent :is(select,input:not([type=checkbox],[type=radio],[type=file],[type=color])){height:35px}
+ #mainContent :is(.row,.editor,.form-section,.management-layout,.quantity-grid,.wb-fields,.form-foot,.card-head,.card-body,.module-page){row-gap:7px}
+ #mainContent :is(.card-head,.card-body,.wb-fields,.form-foot,.editor,.entry-photo-action,.dimension-editor,.weight-check,.stock-preview,.form-details){padding-block:8px!important;margin-block:0}
+ #mainContent .card-head{min-height:0}
+ #mainContent .form-section,#mainContent [data-wizard-step]{padding-block:5px;margin-block:0}
+ #mainContent .form-section legend{margin-bottom:3px}
+ #mainContent .operation-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,26%);gap:12px;align-items:start}
+ #mainContent .operation-layout>*{min-width:0}
+ #mainContent .quantity-grid label{padding:7px}
+ #mainContent .entry-photo-action{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+ #mainContent .entry-photo-action>*{margin:0}
+ #appShell :is(.overview,.overview-content,.overview-kpis,.overview-grid){gap:7px!important}
+ #mainContent .overview-heading{margin:0}
+ #mainContent .overview-heading>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+ #mainContent .overview-heading :is(p,h2){margin:0;font-size:12px}
+ #appShell #mainContent .overview-heading h2{font-size:20px}
+ #mainContent .overview-filters,#mainContent .balance-strip{padding:6px 12px}
+ #mainContent .overview-filters label{gap:2px}
+ #appShell .overview-kpis>*{padding:7px 12px!important}
+ #mainContent .overview-value{margin:4px 0}
+ #mainContent .overview-value strong{font-size:24px}
+ #mainContent .overview-panel{padding:8px 12px}
+ #appShell .overview-panel>header{padding:4px 6px;margin-bottom:4px}
+ #mainContent .overview-empty{min-height:30px;padding:5px}
+ #mainContent .overview-panel>.secondary{margin-top:4px}
+ #mainContent .overview-location{padding:5px 0}
+ #mainContent .overview-chart-track{height:90px}
+}
+@media screen and (min-width:1025px){
+ #mainContent .overview-content{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #mainContent .overview-content>*{grid-column:1/-1}
+ #mainContent .overview-content>.overview-grid:not(.overview-bottom):has(.overview-empty){display:contents}
+ #mainContent .overview-content:has(>.overview-grid:not(.overview-bottom) .overview-empty)>.overview-panel{grid-column:auto}
+ #mainContent .overview-content .shipment-controls{flex-wrap:wrap;gap:5px;margin-block:3px}
+ #mainContent .overview-content .shipment-controls label{min-width:0;max-width:100%}
+ #mainContent .overview-heading .actions{margin:0}
+ #mainContent .entry-wizard .wizard-steps{flex:0 1 auto;margin:0}
+ #mainContent #wb-form .entry-photo-action{display:flex!important;flex-direction:row;min-height:0;padding:5px 12px!important;gap:8px}
+ #mainContent #wb-form .entry-photo-action>*{width:auto;flex:0 1 auto;margin:0}
+ #mainContent #wb-form .form-foot{min-height:0;padding:5px 12px!important}
+ #mainContent #wb-form .form-section .row{row-gap:4px}
+ #mainContent #wb-form .form-section label{gap:2px}
+}
+@media screen and (min-width:1025px) and (max-height:760px){
+ #appShell .overview-panel>header{padding-block:1px}
+ #mainContent .overview-panel{padding-block:4px}
+ #mainContent .overview-panel .overview-empty{min-height:24px;padding-block:2px}
+ #mainContent .overview-panel header p{margin-block:1px}
+ #mainContent .overview-filters{padding-block:3px}
+}
+@media screen and (min-width:1025px){
+ #mainContent .overview-panel .shipment-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+ #mainContent .shipment-controls input{min-width:0;width:100%}
+}

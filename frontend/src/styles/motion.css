@@ -1,0 +1,46 @@
+/* Short feedback, with no motion imposed on reduced-motion users. */
+:root { --motion-fast:140ms; --motion-enter:220ms; --motion-ease:cubic-bezier(.2,.8,.2,1); }
+button,input,select,textarea,summary { transition:background-color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast),opacity var(--motion-fast),transform var(--motion-fast); }
+button:not(:disabled):active { transform:scale(.97); }
+@media(hover:hover){ .primary:not(:disabled):hover,.secondary:not(:disabled):hover { transform:translateY(-1px); } }
+.sidebar { transition:transform var(--motion-enter) var(--motion-ease),opacity var(--motion-enter); opacity:0; transform:translateY(-6px); }
+body.spatial-navigation-open .sidebar { opacity:1; transform:translateY(0); }
+.tab.show,.admin-panel:not(.hidden),.wb-panel:not([hidden]),.document-viewer:not(:empty) { animation:content-enter var(--motion-enter) var(--motion-ease) both; }
+.toast { animation:toast-enter var(--motion-enter) var(--motion-ease) both; }
+dialog[open] { animation:dialog-enter var(--motion-enter) var(--motion-ease) both; }
+#sp-canvas [data-sp-item]>rect { transition:fill var(--motion-fast),stroke var(--motion-fast),fill-opacity var(--motion-fast); }
+button[aria-busy='true'] { position:relative; }
+button[aria-busy='true']::after { content:''; display:inline-block; width:12px; height:12px; flex-shrink:0; border:1.5px solid currentColor; border-right-color:transparent; border-radius:50%; animation:busy-turn .7s linear infinite; margin-left:8px; }
+.icon-action[aria-busy='true']>svg { opacity:0; }
+.icon-action[aria-busy='true']::after { position:absolute; margin:0; }
+.backup-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; }
+.backup-grid section { display:flex; flex-direction:column; align-items:start; gap:14px; }
+.backup-grid section p { color:var(--muted); max-width:500px; }
+.backup-grid label { width:100%; }
+.backup-grid input[type='file'] { padding:10px; }
+.backup-feedback { grid-column:1/-1; display:grid; gap:10px; }
+.backup-progress { height:4px; width:100%; overflow:hidden; border-radius:99px; background:var(--line); }
+.backup-progress::after { content:''; display:block; width:35%; height:100%; border-radius:inherit; background:var(--ink); animation:backup-loading 1.1s ease-in-out infinite alternate; }
+.backup-dialog { width:min(560px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 32px); overflow:auto; }
+.backup-dialog label { margin-top:16px; }
+#backup-summary { padding:14px; background:var(--raised); border:1px solid var(--line); border-radius:8px; margin:18px 0; }
+#backup-summary p { overflow-wrap:anywhere; font-size:11px; }
+#backup-summary dl { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:12px; margin-bottom:0; }
+#backup-summary dl>div { display:flex; justify-content:space-between; gap:12px; }
+#backup-summary dt { color:var(--muted); }
+#backup-summary dd { margin:0; font-variant-numeric:tabular-nums; }
+#backup-dialog-status { margin-top:16px; font-size:12px; overflow-wrap:anywhere; }
+@keyframes content-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@keyframes toast-enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+@keyframes dialog-enter { from { opacity:0; transform:translateY(6px) scale(.99); } to { opacity:1; transform:none; } }
+@keyframes busy-turn { to { transform:rotate(360deg); } }
+@keyframes backup-loading { from { transform:translateX(-10%); } to { transform:translateX(195%); } }
+@media(max-width:700px){ .backup-grid { grid-template-columns:1fr; gap:24px; }.backup-dialog { padding:20px; }#backup-summary dl { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+ button:not(:disabled):active,button:not(:disabled):hover { transform:none; }
+ .backup-progress::after { width:100%; opacity:.5; }
+}
+
+/* Notifications must never cover confirmation buttons inside native dialogs. */
+dialog[open] .toast-region { position:static; width:100%; margin-top:16px; }

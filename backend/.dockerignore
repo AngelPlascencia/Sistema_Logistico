@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.git/
+.gitignore
+
+# Keep downloaded database backups out of application images.
+**/*.alfaro
+**/*.dump
+backups/
+exports/

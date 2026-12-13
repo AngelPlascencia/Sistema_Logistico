@@ -1,0 +1,44 @@
+/* UI flows against disposable PostgreSQL/API only. Does not run OCR or create receipts. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const API=process.env.ALFARO_E2E_API_URL,UI=process.env.ALFARO_E2E_UI_URL;
+assert.ok(API&&UI&&/^alfaro_test_/.test(process.env.ALFARO_E2E_DATABASE_NAME||''),'Disposable API/UI/database required');
+(async()=>{
+ let token='';async function api(path,method='GET',body){const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body?JSON.stringify(body):undefined});assert.ok(r.ok,path+' '+r.status+' '+(!r.ok?await r.text():''));return r.json();}
+ token=(await api('/auth/login','POST',{username:'QA_GUI',password:'BasculaGuiTest2026'})).access_token;
+ const saved=await api('/configuracion/apariencia'),stamp=Date.now(),password='UxBrowserOnly2026',operation='UX-OP-'+stamp,location='UX-W-'+stamp;
+ await api('/catalogos/operaciones','POST',{code:operation,buque_viaje:'Viaje UX',responsable:'QA_GUI'});
+ await api('/catalogos/bodegas','POST',{code:location,name:'Bodega UX',type:'ALMACEN'});
+ const simple='UX-OPERATOR-'+stamp,reader='UX-READER-'+stamp;
+ await api('/usuarios','POST',{username:simple,password,role:'OPERADOR',simplified:true,operation_code:operation,permissions:['recepcion','bascula','carga']});
+ await api('/usuarios','POST',{username:reader,password,role:'CONSULTA'});
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--no-proxy-server']});
+ try{
+ const c=await browser.newContext({viewport:{width:1440,height:1100},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
+ await c.route(UI+'/**',async route=>{const response=await route.fetch();await route.fulfill(route.request().resourceType()==='document'?{response,body:(await response.text()).replace('name="alfaro-api-base" content=""',`name="alfaro-api-base" content="${API}"`)}:{response});});
+ await c.route(API+'/**',async r=>r.fulfill({response:await r.fetch()}));
+ async function nav(id){if(!await p.locator('.sidebar').isVisible())await p.click('[data-action=spNavigation]');await p.click('#nav-'+id);}
+ async function login(user,pass){await p.goto(UI);await p.fill('#loginUser',user);await p.fill('#loginPass',pass);await p.click('#loginButton');await p.waitForSelector('#loginDialog',{state:'hidden'});await p.waitForFunction(()=>!document.querySelector('#loginButton').disabled);}
+ const png=Buffer.from(await p.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=200;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,400,200);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('FOLIO 11310',20,60);return canvas.toDataURL().split(',')[1];}),'base64');
+ let filesOpened=0;p.on('filechooser',()=>filesOpened++);
+ await login('QA_GUI','BasculaGuiTest2026');
+ assert.deepEqual(await p.locator('.wb-reception-actions button').allTextContents(),['Recibir unidad','Escanear ticket','Importar báscula','Movimientos']);
+ const heading=await p.locator('#wb-controls-card h2').boundingBox(),actions=await p.locator('.wb-reception-actions').boundingBox();assert.ok(actions.y>=heading.y+heading.height);
+ assert.equal(await p.locator('#wb-query-panel > #wb-summary').count(),1);
+ await p.click('[data-calendar="wb-period"]');assert.equal(await p.locator('#calendar-month option').first().innerText(),'Enero');assert.equal(await p.locator('#calendar-month option[value="10"]').innerText(),'Octubre');await p.keyboard.press('Escape');
+ await p.click('.wb-subnav [data-view=format]');assert.equal(await p.locator('.wb-reception-actions').isVisible(),false);assert.equal(await p.locator('#wb-format-panel').isVisible(),true);await p.click('.wb-subnav [data-view=query]');
+ await p.click('#wb-scan-unit .action-label');await p.waitForSelector('#wbScanPicker[open]');const choosing=p.waitForEvent('filechooser');await p.click('[data-action=scanAddDevice]');await (await choosing).setFiles({name:'ticket.png',mimeType:'image/png',buffer:png});await p.click('#wb-scan-use');await p.waitForSelector('#wbScanReview[open]');await p.waitForSelector('#wb-photo-editor:not([hidden])');assert.equal(await p.locator('#wb-form').isVisible(),true);
+ await p.fill('#wb-conductor','Conductor conservado');await p.click('#wbScanReview [data-action=wbChoosePhoto]');const replacing=p.waitForEvent('filechooser');await p.click('[data-action=scanAddDevice]');await (await replacing).setFiles({name:'reemplazo.png',mimeType:'image/png',buffer:png});await p.click('#wb-scan-use');assert.equal(await p.inputValue('#wb-conductor'),'Conductor conservado');
+ await p.click('[data-action=scanCloseReview]');await p.waitForSelector('#wbScanDiscard[open]');await p.click('[data-action=scanKeepEditing]');assert.equal(filesOpened,2);assert.equal(await p.inputValue('#wb-conductor'),'Conductor conservado');await p.click('[data-action=scanCloseReview]');await p.click('[data-action=scanDiscard]');
+ await nav('croquis');await p.selectOption('#sp-location',location);await p.waitForSelector('#sp-content:not([hidden])');assert.equal(await p.locator('[data-action=spNewProduct]').innerText(),'Agregar producto');assert.equal(await p.locator('[data-action=spNewProduct] svg').count(),1);assert.ok((await p.locator('[data-action=spNewProduct]').boundingBox()).height>=39.5);await p.screenshot({path:'/tmp/alfaro-ux-croquis.png',fullPage:true});
+ await nav('admin');await p.click('#admin-apariencia');let puts=0;const watch=r=>{if(r.url().endsWith('/configuracion/apariencia')&&r.method()==='PUT')puts++;};p.on('request',watch);
+ assert.equal(await p.locator('.theme-preset').count(),5);
+ for(const id of ['claro','oscuro','marino','arena','grafito']){await p.click(`[data-theme=${id}]`);assert.equal(await p.locator(`[data-theme=${id}]`).getAttribute('aria-pressed'),'true');assert.equal(await p.locator(`[data-theme=${id}] .theme-preview svg`).count(),1);assert.equal(await p.locator('#appearance-status').innerText(),'Vista previa sin guardar.');}
+ assert.equal(puts,0);await p.click('[data-theme=oscuro]');await p.screenshot({path:'/tmp/alfaro-ux-themes-dark.png',fullPage:true});
+ await p.fill('#appearance-background','#f6f5f2');await p.fill('#appearance-ink','#28221e');assert.equal(await p.locator('.theme-preset[aria-pressed=true]').count(),0);assert.equal(await p.inputValue('#appearance-background'),'#f6f5f2');
+ await p.click('[data-theme=marino]');const saving=p.waitForResponse(r=>r.url().endsWith('/configuracion/apariencia')&&r.request().method()==='PUT');await p.click('#appearanceForm [type=submit]');assert.equal((await saving).status(),200);assert.equal(puts,1);await p.reload();await p.waitForFunction(()=>document.documentElement.style.getPropertyValue('--palette-ink')==='#15314d');await nav('admin');await p.click('#admin-apariencia');assert.equal(await p.locator('[data-theme=marino]').getAttribute('aria-pressed'),'true');
+ for(const width of [320,768,1440]){await p.setViewportSize({width,height:1000});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`/tmp/alfaro-ux-themes-${width}.png`,fullPage:true});}
+ await p.setViewportSize({width:1440,height:1100});await nav('bascula');for(const width of [320,1440]){await p.setViewportSize({width,height:1100});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`/tmp/alfaro-ux-reception-${width}.png`,fullPage:true});}
+ await p.click('[data-action=logout]');await login(simple,password);assert.equal(await p.locator('#wb-scan-unit').isVisible(),true);await p.click('#wb-scan-unit');const scopedFile=p.waitForEvent('filechooser');await p.click('[data-action=scanAddDevice]');await (await scopedFile).setFiles({name:'scoped.png',mimeType:'image/png',buffer:png});await p.click('#wb-scan-use');await p.waitForSelector('#wb-photo-editor:not([hidden])');assert.equal(await p.inputValue('#wb-operacion'),operation);await p.click('[data-action=scanCloseReview]');await p.click('[data-action=scanDiscard]');await p.click('[data-action=logout]');await login(reader,password);await nav('bascula');await p.waitForFunction(()=>document.querySelector('#wb-new').hidden);assert.equal(await p.locator('#wb-scan-unit').isVisible(),false);assert.equal(await p.locator('#admin-apariencia').isVisible(),false);
+ assert.deepEqual(errors,[]);console.log('Reception header/order, summary, report separation, OCR chooser and dirty-cancel, scoped/readonly roles; Croquis named button; capitalized months; five theme previews, custom colors, explicit save/reload and 320/768/1440 passed.');
+ }finally{await browser.close();await api('/configuracion/apariencia','PUT',saved);}
+})().catch(e=>{console.error(e);process.exitCode=1;});

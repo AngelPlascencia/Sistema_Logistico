@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALFARO MARINE · Mapa de navegación</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#102f49;font:15px/1.45 system-ui}header{background:#0b2a4a;color:white;padding:30px 6%}small,b{font-weight:700;letter-spacing:1.5px;font-size:11px}small{color:#8cdefa}h1{margin:6px 0;font-size:clamp(26px,4vw,40px)}main{max-width:1240px;margin:auto;padding:22px}input,button{font:inherit;color:inherit;background:white;border:1px solid #b3cad8;border-radius:7px;padding:9px 14px}input{width:min(100%,370px)}button{cursor:pointer}button:hover,button:focus-visible{background:#ddf3ff}article{background:white;margin:12px 0;border-left:5px solid #0284c7;box-shadow:0 2px 6px #1232;border-radius:8px;padding:18px;break-inside:avoid}article.control{border-color:#008578}article.admin{border-color:#76599a}h2{font-size:18px;margin:0 0 5px}em{font-style:normal;color:#486478;font-size:13px}.row{display:grid;grid-template-columns:22% 39% auto;gap:20px;align-items:center}.row>div+div{border-left:1px solid #dbe6ed;padding-left:16px}p{margin:6px 0}summary{cursor:pointer;color:#01609c;margin-top:10px}details{font-size:13px}a{color:#036398}article:target{outline:3px solid #0284c7}section{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}section a{padding:9px 12px;background:#d9edf6;border-radius:6px;text-decoration:none;font-weight:600}footer{padding:18px;background:white;border-radius:8px} @media(max-width:760px){.row{display:block}.row>div+div{margin-top:10px}}@media print{header{background:white;color:#102f49;padding:0}small{color:#036398}input,button,details{display:none}body{font-size:11px}main{padding:4px}article{padding:9px;margin:7px 0;box-shadow:none;border-bottom:1px solid #ccc}h2{font-size:14px}}
+</style>
+<header><small>ALFARO MARINE　 /　 CONTROL LOGÍSTICO</small><h1>Mapa de navegación</h1>HTML local · Perfil ADMIN · 10 destinos principales y herramientas sin conexión</header>
+<main>
+<b>RECORRIDO DE LA MERCANCÍA</b>
+<section>Primer inicio → <a href="#8">Almacén y operación</a> → <a href="#2">Recepción</a> ↔ <a href="#3">Báscula</a> → <a href="#6">Movimientos válidos</a> → <a href="#5">Stock</a> → <a href="#4">Carga a buque</a> → <a href="#5">Packing List</a></section>
+<p>Las flechas superiores muestran cómo circulan los datos. Abajo, cada fila conecta una pantalla con sus botones y sus resultados. Los números enlazan con otras pantallas.</p>
+<section><input type="search" aria-label="Buscar pantalla o acción" placeholder="Buscar botón, acción o pantalla"><button id="expand">Mostrar controles</button><button onclick="print()">Imprimir</button><span role="status"></span></section>
+<div id="map"></div>
+<footer><b>REVISIÓN DE REDUNDANCIAS</b>
+<p>En escritorio, el lateral concentra las rutas. Se retiraron de la vista los dos accesos de la cabecera del resumen, las tres pestañas repetidas de Operación y cuatro de Sistema. Apariencia y Respaldos quedan en Ajustes.</p>
+<p>En móvil se conserva la barra por módulos y se retira la fila adicional de diez botones. Operación abre Unidades. Sistema abre Movimientos. Reportes abre Inventario.</p>
+<p>Se conservan los accesos que dan contexto al indicador, los filtros de movimiento y las altas rápidas. Las dos ubicaciones de carga corresponden a origen y destino. Los controles de una fila dependen de los registros y permisos.</p>
+<p>El inventario desplegable recoge controles del primer estado de cada pantalla en escritorio. Los datos de muestra de los selectores corresponden al primer inicio. Las acciones condicionales se describen en los recorridos.</p></footer></main>
+<script>
+const flows=[
+['Inicio','Actualizar · periodo · ubicación · operación','Control de báscula → #3 | Consultar inventario → #5 | Ver movimientos → #6'],
+['Operación','Tomar o seleccionar foto → OCR → revisar ticket. Guardar ticket o Siguiente → Mercancía → distribuir neto y revisar Palets y Remisiones.','Nueva ubicación y Nueva operación → alta rápida. Confirmar mercancía recibida → entrada en #6 y Stock en #5. Anterior → unidad.'],
+['Operación','Escanear ticket → captura. Consultar → unidades por fecha, ubicación y operación. Abrir unidad → edición en #2.','Importar báscula → #7 | Movimientos → recepciones. Ticket guardado sin confirmar mercancía → sin entrada de Stock.'],
+['Operación','Elegir operación, producto, origen y buque. Consultar Stock. Capturar dimensiones → volumen. Palet mixto → identificación y observaciones.','Registrar carga → validar disponibilidad → #6 → actualizar #5. Movimientos → historial de carga.'],
+['Reportes','Periodo y filtros → Ver reporte → existencias, recepciones, báscula, movimientos o manifiesto de carga (Packing List).','Movimientos de la operación → #6 con filtro. Encabezado → Guardar versión → Archivos guardados. Visor → Excel, PDF e impresión.'],
+['Sistema','Filtros → Actualizar → válidos, todos o anulados. Excel y PDF → exportación.','Acción de fila → anular o reactivar con autorización → recalcular Stock en #5. El historial conserva el movimiento.'],
+['Sistema','Báscula → ajuste de horas o Inventario → contexto de importación. Seleccionar Excel → revisar filas y resolver folios repetidos.','Confirmar → consultar unidades en #3 o revisar inventario en #5.'],
+['Sistema','Productos → regular o mixto y dimensiones. Bodegas → ubicaciones. Operaciones → buque y viaje.','Crear o guardar cambios → selectores en #2 y #4. Desactivar o reactivar según catálogo. Operaciones → cerrar operación.'],
+['Sistema','Crear o editar → ADMIN, SUPERVISOR, OPERADOR o CONSULTA. Perfil simplificado → operación y tareas asignadas.','Guardar cambios · Desactivar · Reactivar. El HTML simula la administración local.'],
+['Sistema','Apariencia → elegir tema → guardar o descartar vista previa. Respaldos → descargar o seleccionar archivo.','Validar respaldo → confirmar restauración local. Los respaldos de la demo pertenecen a esta versión.'],
+['Global','Sin conexión y borradores → revisar capturas y trasladar trabajo mediante archivo.','Borrador → reanudar captura. Ayuda → instrucciones. Reiniciar demo → confirmación independiente.']
+]
+const inventory={"Resumen": [["Actualizar", "componentAction"], ["1 Dic 2026 \u2014 31 Dic 2026", "calendarOpen"], ["Todas las ubicaciones / Almac\u00e9n principal", ""], ["Todas las operaciones / Operaci\u00f3n inicial", ""], ["Hoy", "componentAction"], ["7 d\u00edas", "componentAction"], ["Este mes", "componentAction"], ["Control de b\u00e1scula", "componentAction"], ["Consultar inventario", "componentAction"], ["Ver movimientos", "componentAction"]], "Recepci\u00f3n": [["1. Unidad y b\u00e1scula", "componentAction"], ["2. Mercanc\u00eda", "componentAction"], ["Opciones de la entrada", "componentAction"], ["Tomar o seleccionar foto", "wbChoosePhoto"], ["13 Dic 2026", "calendarOpen"], ["Seleccionar fecha", "calendarOpen"], ["Sin especificar / ALM-01 \u00b7 Almac\u00e9n principal", "wb-bodega"], ["Nueva ubicaci\u00f3n", "componentAction"], ["Sin especificar / OP-2026-001 \u00b7 Operaci\u00f3n inicial", "wb-operacion"], ["Nueva operaci\u00f3n", "componentAction"], ["Anterior", "componentAction"], ["Siguiente", "componentAction"], ["Guardar ticket", "wb-save"], ["Confirmar mercanc\u00eda recibida", "wbConfirmReceipt"], ["Ver Excel", "wbExportOne"]], "B\u00e1scula": [["Escanear ticket", "wbScanUnit"], ["Importar b\u00e1scula", "chooseScaleImport"], ["Movimientos", "showMovements"], ["Diciembre de 2026", "calendarOpen"], ["Sin especificar / ALM-01 \u00b7 Almac\u00e9n principal", "wb-filter-warehouse"], ["Sin especificar / OP-2026-001 \u00b7 Operaci\u00f3n inicial", "wb-filter-operation"], ["Consultar", "wbLoad"]], "Carga a buque": [["Movimientos", "showMovements"], ["OP-2026-001 \u00b7 Operaci\u00f3n inicial", "c-op"], ["Nueva operaci\u00f3n", "componentAction"], ["No hay registros disponibles", "updateProductDetails"], ["Nuevo producto", "componentAction"], ["ALM-01 \u00b7 Almac\u00e9n principal", "loadStockPreview"], ["Nueva ubicaci\u00f3n", "componentAction"], ["No hay registros disponibles", "c-dest"], ["Nueva ubicaci\u00f3n", "componentAction"], ["Palet mixto y observaciones", "form-details"], ["Registrar carga", "form-foot"], ["Capturar dimensiones", "editPalletDimensions"]], "Inventario y reportes": [["1 Dic 2026 \u2014 13 Dic 2026", "calendarOpen"], ["Existencias al cierre / Recepciones del periodo / B\u00e1scula / Movimientos por operaci\u00f3n / Manifiesto de carga", "inv-modo"], ["Todos los almacenes y buques / ALM-01 \u00b7 Almac\u00e9n principal", "loadInventory"], ["Todas las operaciones / OP-2026-001 \u00b7 Operaci\u00f3n inicial", "updateManifestButton"], ["Ver reporte", "componentAction"], ["Encabezado del documento", "report-settings"], ["Fecha del documento: 13 Dic 2026", "calendarOpen"], ["Guardar versi\u00f3n", "componentAction"], ["Movimientos de la operaci\u00f3n", "componentAction"], ["Excel", "segmented"], ["PDF", "segmented"], ["Imprimir", "document-toolbar"], ["Descargar XLSX", "document-toolbar"], ["Demo ADMIN", "document-sheets"], ["Anterior", "document-pages"], ["Siguiente", "document-pages"], ["Archivos guardados", "card report-archive"], ["Fecha del archivo: Seleccionar fecha", "calendarOpen"], ["Consultar archivos", "componentAction"], ["Anterior", "componentAction"], ["Siguiente", "componentAction"]], "Movimientos": [["Excel", "componentAction"], ["PDF", "componentAction"], ["V\u00e1lidos / Todos / Anulados", "loadMovs"], ["Actualizar", "loadMovs"], ["Todos", "loadMovs"], ["Todos / Operaci\u00f3n inicial", "loadMovs"], ["Todos / Almac\u00e9n principal", "loadMovs"], ["Todos / Almac\u00e9n principal", "loadMovs"], ["Todos / Recepci\u00f3n / Carga a buque", "loadMovs"]], "Importaciones": [["B\u00e1scula", "componentAction"], ["Inventario", "componentAction"], ["Sin asignar / Almac\u00e9n principal", ""], ["Sin asignar / Operaci\u00f3n inicial", ""], ["Autom\u00e1tico: probar ajustes de hora / Conservar horas del archivo / 12 h sin AM/PM: ajustar salidas anteriores / Jornada: 12\u20137 PM / 8\u201311 AM", ""], ["Seleccionar Excel sin conexi\u00f3n", "componentAction"]], "Cat\u00e1logos": [["Productos", "/sistema/catalogos?tipo=productos"], ["Bodegas", "/sistema/catalogos?tipo=bodegas"], ["Operaciones", "/sistema/catalogos?tipo=operaciones"], ["REGULAR / MIXTO", "p-type"], ["Crear", "newProduct"], ["Guardar cambios", "editProduct"], ["Desactivar", "setProductActive"], ["Reactivar", "setProductActive"]], "Usuarios": [["OPERADOR / SUPERVISOR / CONSULTA / ADMIN", "u-role"], ["Sin asignar \u00b7 acceso bloqueado / Operaci\u00f3n inicial", "u-operation"], ["Crear", "createUser"], ["Guardar cambios", "updateUser"], ["Desactivar", "setUserActive"], ["Reactivar", "setUserActive"]], "Ajustes": [["Apariencia", "/sistema/sistema?panel=appearance"], ["Respaldos", "/sistema/sistema?panel=backup"], ["Blanco y negro", "chooseTheme"], ["Oscuro", "chooseTheme"], ["Marino", "chooseTheme"], ["Arena", "chooseTheme"], ["Grafito", "chooseTheme"], ["Guardar para todos", "actions"], ["Blanco y negro", "resetAppearance"], ["Descartar vista previa", "cancelAppearance"]]}
+const names=[...Object.keys(inventory),'Sin conexión y borradores']
+const routes=['inicio','operacion/nueva','operacion/unidades','operacion/carga','inventario','sistema/movimientos','sistema/importaciones','sistema/catalogos','sistema/usuarios','sistema/sistema','sistema/sistema?panel=offline']
+const input=document.querySelector('input')
+flows.forEach(([group,actions,result],i)=>{
+ const card=document.createElement('article')
+ card.id=i+1
+ card.className=i<4?'':i<7?'control':'admin'
+ card.innerHTML='<div class="row"><div><b>'+String(i+1).padStart(2,'0')+'　'+group.toUpperCase()+'</b><h2>'+names[i]+'</h2><em>/'+routes[i]+'</em></div><div>'+actions+'</div><div>'+result.replace(/#(\d+)/g,(_,n)=>'<a href="#'+n+'">'+n+' · '+names[n-1]+'</a>')+'</div></div>'
+ if(inventory[names[i]]){
+ const d=document.createElement('details')
+ d.innerHTML='<summary>Controles de la pantalla</summary>'
+ for(const [label,key] of inventory[names[i]]){
+ const p=document.createElement('p')
+ p.textContent=(label||'Sin etiqueta visible')+(key&&key!=='componentAction'?'  ·  '+key:'')
+ d.append(p)}
+ card.append(d)}
+ document.querySelector('#map').append(card)
+})
+function filter(){
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ let count=0
+ for(const a of document.querySelectorAll('article')){
+ a.hidden=!norm(a.textContent).includes(norm(input.value))
+ if(!a.hidden)count++
+ }
+ document.querySelector('[role=status]').textContent=count+' pantallas'
+}
+input.oninput=filter
+document.querySelectorAll('a').forEach(a=>a.onclick=()=>{input.value='';filter()})
+document.querySelector('#expand').onclick=e=>{
+ const open=!!document.querySelector('details:not([open])')
+ document.querySelectorAll('details').forEach(d=>d.open=open)
+ e.target.textContent=open?'Ocultar controles':'Mostrar controles'
+}
+filter()
+</script></html>

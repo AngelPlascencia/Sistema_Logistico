@@ -1,0 +1,11 @@
+.git/
+.gitignore
+*.log
+node_modules/
+dist/
+
+# Keep downloaded database backups out of application images.
+**/*.alfaro
+**/*.dump
+backups/
+exports/

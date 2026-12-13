@@ -1,0 +1,22 @@
+const {seedDemoPage}=require('./helpers/demo-fixture.cjs');
+/* Shared UI against the demo adapter: catalog shortcuts preserve the active capture. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const url=process.env.ALFARO_DEMO_URL;assert.ok(url,'Set ALFARO_DEMO_URL');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',dialog=>dialog.accept());
+  await seedDemoPage(page,url);await page.waitForSelector('#wb-list [data-action=wbPick]');
+  await page.evaluate(()=>location.hash='/operacion/nueva');await page.waitForSelector('#wb-folio_bascula:visible');await page.fill('#wb-folio_bascula','PRESERVAR-123');await page.fill('#wb-placas','ABC123');
+  await page.locator('#wb-operacion + [data-quick-catalog]').click();await page.waitForSelector('#quickCatalogDialog[open]');
+  await page.fill('#quick-o-code','OP-QUICK');await page.fill('#quick-o-ship','Buque nuevo prueba');await page.fill('#quick-o-pier','Muelle 1');await page.locator('#quickCatalogDialog [type=submit]').click();await page.waitForSelector('#quickCatalogDialog',{state:'hidden'});
+  assert.equal(await page.inputValue('#wb-operacion'),'OP-QUICK');assert.equal(await page.inputValue('#wb-folio_bascula'),'PRESERVAR-123');assert.equal(await page.inputValue('#wb-placas'),'ABC123');assert.equal(await page.inputValue('#o-code'),'','Original catalog editor unchanged');
+  await page.locator('#wb-bodega + [data-quick-catalog]').click();await page.fill('#quick-w-code','ALM-QUICK');await page.fill('#quick-w-name','Bodega nueva prueba');await page.locator('#quickCatalogDialog [type=submit]').click();await page.waitForSelector('#quickCatalogDialog',{state:'hidden'});assert.equal(await page.inputValue('#wb-bodega'),'ALM-QUICK');
+  await page.locator('.wizard-steps button').nth(1).click();await page.click('[data-action=wbAddLine]');await page.locator('[data-action=wbCreateProduct]').last().click();await page.waitForSelector('.inline-product:not([hidden])');await page.fill('#reception-product-name','Producto nuevo recepción');await page.fill('#reception-product-weight','1000');await page.locator('.inline-product [type=submit]').click();await page.waitForSelector('.inline-product',{state:'hidden'});assert.match(await page.locator('.wb-load-line select').last().locator('option:checked').innerText(),/Producto nuevo recepción/);
+  // Cancel does not mutate the catalog; mobile controls and original options stay accessible.
+  await page.evaluate(()=>location.hash='/operacion/carga');await page.locator('#c-prod + [data-quick-catalog]').click();await page.waitForSelector('#quickCatalogDialog[open]');assert.deepEqual(await page.locator('#quick-p-type option').allTextContents(),await page.locator('#p-type option').allTextContents());await page.fill('#quick-p-name','Sin guardar');await page.keyboard.press('Escape');await page.waitForSelector('#quickCatalogDialog',{state:'hidden'});
+  await page.locator('#c-dest + [data-quick-catalog]').click();assert.equal(await page.inputValue('#quick-w-type'),'BUQUE');assert.equal(await page.locator('#quick-w-type').isDisabled(),true);await page.fill('#quick-w-code','BUQ-QUICK');await page.fill('#quick-w-name','Buque nuevo destino');await page.locator('#quickCatalogDialog [type=submit]').click();await page.waitForSelector('#quickCatalogDialog',{state:'hidden'});assert.equal(await page.inputValue('#c-dest'),'BUQ-QUICK');
+  for(const width of [320,768,1440]){await page.setViewportSize({width,height:1000});await page.locator('#c-prod + [data-quick-catalog]').click();await page.waitForSelector('#quickCatalogDialog[open]');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok(await page.locator('#quickCatalogDialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));await page.screenshot({path:`/tmp/alfaro-quick-catalog-${width}.png`,fullPage:true});await page.keyboard.press('Escape');}
+  assert.deepEqual(errors,[]);console.log('Quick catalogs: operation/location/product creation, auto-selection, preserved ticket, original fields, cancellation, destination type and mobile passed.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

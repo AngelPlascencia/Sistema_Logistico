@@ -1,0 +1,330 @@
+.scan-dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  box-shadow: 0 24px 90px #0003;
+}
+.scan-dialog::backdrop {
+  background: #0007;
+}
+.scan-picker {
+  width: min(840px, calc(100vw - 24px));
+}
+.scan-review {
+  width: min(1300px, calc(100vw - 24px));
+}
+.scan-dialog[open]:is(.scan-picker, .scan-review) {
+  display: flex;
+  flex-direction: column;
+}
+.scan-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.scan-heading h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.scan-heading .actions {
+  margin: 0;
+  gap: 8px;
+}
+.scan-picker-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+}
+.scan-search-label {
+  flex: 1;
+  min-width: 150px;
+}
+.scan-search-label input {
+  margin: 0;
+  width: 100%;
+}
+.scan-drop {
+  margin: 0 20px;
+  min-height: 220px;
+  max-height: 52dvh;
+  overflow: auto;
+  border: 1px dashed var(--accent-line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.scan-drop.dragging {
+  background: var(--raised);
+  border-color: var(--ink);
+}
+.scan-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.scan-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+.scan-picture[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+  background: var(--raised);
+}
+.scan-picture img {
+  width: 100%;
+  height: 112px;
+  object-fit: contain;
+  background: var(--raised);
+  border-radius: 4px;
+}
+.scan-picture span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.scan-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 60px 12px;
+  line-height: 1.6;
+}
+.scan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px;
+  flex: none;
+}
+.scan-footer .text-button {
+  margin-right: auto;
+}
+.scan-error {
+  margin: 12px 20px 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.scan-review-body {
+  overflow: auto;
+  min-height: 0;
+  padding: 16px 20px;
+}
+.scan-review #wb-form {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface);
+}
+.scan-review #wb-form > .card-head {
+  display: none;
+}
+.scan-review #wb-fields.wb-capture-grid {
+  padding: 0;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.scan-review #wb-fields .wb-scan-section {
+  position: sticky;
+  top: 0;
+  padding: 12px;
+  background: var(--raised);
+}
+.scan-review .wb-scan-section > legend,
+.scan-review .wb-scan-section > .row > label,
+.scan-review #wb-photo-size {
+  display: none;
+}
+.scan-review #wb-photo-preview {
+  max-height: 54dvh;
+  max-width: 100%;
+  margin: 10px auto;
+  touch-action: none;
+}
+.scan-review #wb-fields .row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.scan-review #wb-fields .wb-entry-column {
+  gap: 8px;
+}
+.scan-review .scan-cargo {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.scan-cargo > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 14px 0;
+}
+.scan-review .scan-cargo .wb-cargo-section {
+  margin: 0;
+  padding: 0;
+}
+.scan-review .wb-optional {
+  display: block;
+}
+
+.scan-review .form-foot {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+  background: var(--surface);
+  padding: 14px 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.scan-review #wb-scale-pending:empty {
+  display: none;
+}
+.scan-discard {
+  width: min(420px, calc(100vw - 24px));
+  padding: 20px;
+}
+.scan-discard h2 {
+  font-size: 17px;
+  margin-top: 0;
+}
+.scan-discard p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 16px 0;
+}
+@media (max-width: 750px) {
+  .scan-review #wb-fields.wb-capture-grid {
+    grid-template-columns: 1fr;
+  }
+  .scan-review #wb-fields .wb-scan-section {
+    position: static;
+  }
+  .scan-review #wb-fields .wb-entry-column {
+    grid-column: 1;
+  }
+  .scan-heading {
+    padding: 12px;
+    gap: 10px;
+  }
+  .scan-heading h2 {
+    font-size: 14px;
+  }
+  .scan-review-body {
+    padding: 12px;
+  }
+  .scan-review #wb-photo-preview {
+    max-height: 35dvh;
+  }
+  .scan-footer {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .scan-picker-toolbar {
+    padding: 12px;
+  }
+  .scan-drop {
+    margin: 0 12px;
+  }
+}
+.scan-review #wb-ocr-panel details {
+  display: none;
+}
+.scan-review .wb-cargo-section > .field-hint {
+  display: none;
+}
+.scan-review-actions {
+  flex: none;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.scan-review-actions .form-foot {
+  position: static;
+  bottom: auto;
+  padding: 0;
+  border: 0;
+  gap: 12px;
+}
+.scan-review-actions #wb-save {
+  margin: 0;
+}
+.scan-review #wb-fields .wb-scan-section > .row {
+  grid-template-columns: 1fr;
+}
+.scan-heading h2 {
+  flex: 1;
+  min-width: 0;
+}
+.scan-heading .actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+@media (max-width: 500px) {
+  .scan-heading [data-action="wbChoosePhoto"] {
+    min-width: 40px;
+    width: 40px;
+    padding: 8px;
+  }
+  .scan-heading [data-action="wbChoosePhoto"] .action-label {
+    display: none;
+  }
+  .scan-heading .icon-button {
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+.scan-camera{width:min(760px,calc(100vw - 24px))}
+.scan-camera[open]{display:flex;flex-direction:column}
+#wb-camera-video{display:block;width:100%;height:min(58dvh,580px);object-fit:contain;background:#111;min-height:150px}
+#wb-camera-status{font-size:12px;line-height:1.5;padding:0 16px;color:var(--muted)}
+
+/* The same compact editor is used for manual entry and image review. */
+.scan-review #wb-fields.wb-capture-grid { display:flex; flex-direction:column; gap:16px; }
+.scan-review #wb-fields.wb-capture-grid > :not(.sr-only) { width:100%; min-width:0; }
+.scan-review #wb-fields .wb-scan-section { position:static; padding:0; background:transparent; }
+.scan-review .wb-scan-section > legend { display:none; }
+.scan-review #wb-fields .wb-scan-section > .row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.scan-review #wb-fields .wb-scan-section > .row > label { display:block; margin:0; }
+.scan-review #wb-fields .wb-entry-column { display:flex; flex-direction:column; gap:16px; }
+.scan-review #wb-fields .form-section { margin:0; }
+.scan-review #wb-fields .row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.scan-review #wb-photo-preview { max-height:32dvh; width:auto; max-width:100%; }
+.scan-review #wb-photo-editor .actions { margin:8px 0 0; }
+.scan-review .wb-ocr-feedback:has(#wb-ocr-progress[hidden]):has(#wb-ocr-status:empty) { display:none; }
+@media(max-width:750px){ .scan-review #wb-fields .row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:420px){ .scan-review #wb-fields .row { grid-template-columns:1fr; } }
+
+.scan-location { display:flex; justify-content:space-between; padding:10px 20px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; }
+
+.scan-review .wb-ocr-workspace { display:flex; flex-direction:column; gap:8px; }
+.scan-review .wb-ocr-workspace:has(#wb-photo-editor[hidden]):has(#wb-ocr-panel[hidden]) { display:none; }
+.scan-review #wb-ocr-progress > span { white-space:nowrap; flex:none; min-width:42px; }
+@media(max-width:500px){
+ .scan-review-actions .form-foot { flex-direction:column; align-items:stretch; gap:8px; }
+ .scan-review-actions .form-foot button { width:100%; min-height:40px; white-space:normal; word-break:normal; }
+ .scan-review-actions .form-foot .action-label { white-space:normal; word-break:normal; }
+}

@@ -1,0 +1,168 @@
+/* Plano y herramientas de ubicación. */
+#croquis { color:var(--ink); background:var(--surface); font-size:13px; }
+#croquis [hidden] { display:none!important; }
+#croquis h2 { font-size:15px; font-weight:600; letter-spacing:-.3px; }
+#croquis h3 { font-size:10px; letter-spacing:1.3px; font-weight:650; text-transform:uppercase; margin:0 0 14px; color:var(--muted); }
+#croquis button { font-size:12px; font-weight:400; box-shadow:none; }
+#croquis .primary,#croquis .secondary,#croquis .text-button { min-height:34px; border-radius:999px; padding:7px 14px; }
+#croquis .primary { background:var(--ink); border:1px solid var(--ink); color:var(--surface)!important; }
+#croquis .secondary { background:var(--surface); border:1px solid var(--line); color:var(--ink); }
+#croquis .secondary:hover { border-color:var(--ink); }
+#croquis .text-button { color:var(--muted); }
+#croquis .icon-action { border-radius:50%; width:34px; min-width:34px; height:34px; }
+.spatial-top { position:sticky; top:56px; z-index:60; display:flex; align-items:center; gap:12px; min-height:56px; padding:8px 20px; border-bottom:1px solid var(--line); background:var(--surface); }
+.spatial-top .actions { display:flex; gap:8px; margin:0; }
+.spatial-top #sp-title { max-width:290px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.spatial-location { flex:1; min-width:120px; max-width:300px; margin:0; }
+#croquis .spatial-location select { min-height:32px; border-radius:8px; padding:5px 8px; font-size:12px; border:1px solid var(--line); }
+#sp-status { font-size:10px; color:var(--muted); margin-left:auto; white-space:nowrap; }
+.spatial-menu { display:grid; place-items:center; flex:none; width:30px; height:30px; padding:5px; border:0; background:var(--surface); color:var(--ink); }
+.spatial-menu svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; }
+.spatial-workspace { display:grid; grid-template-columns:240px minmax(0,1fr) 260px; grid-template-areas:'settings plan products'; align-items:stretch; min-height:calc(100dvh - 96px); }
+.spatial-settings { grid-area:settings; padding:20px 16px; border-right:1px solid var(--line); min-width:0; }
+.spatial-sidebar { grid-area:products; padding:20px 16px; border-left:1px solid var(--line); min-width:0; }
+.spatial-plan { grid-area:plan; position:relative; min-width:0; background:var(--canvas); display:flex; flex-direction:column; }
+#croquis .card { border:0; border-radius:0; padding:0; margin:0; box-shadow:none; background:transparent; }
+#croquis form { min-width:0; }
+#croquis label { font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:6px; margin:0 0 12px; min-width:0; }
+#croquis input:not([type='checkbox']),#croquis select { width:100%; min-width:0; min-height:32px; padding:6px 8px; border-radius:6px; font-size:13px; color:var(--ink); border:1px solid var(--line); background:var(--surface); }
+#croquis input,#croquis select { margin-top:0; }
+#croquis input[type='checkbox'] { width:14px; height:14px; min-height:14px; padding:0; margin:0; flex:none; }
+#croquis input:focus,#croquis select:focus { border-color:var(--ink); outline:2px solid var(--line); }
+#croquis .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; margin:0; }
+#sp-geometry > button { width:100%; margin-top:4px; }
+#sp-settings-panel > summary { cursor:pointer; font-size:11px; font-weight:600; padding:0 0 12px; }
+.spatial-secondary > summary { cursor:pointer; color:var(--muted); font-size:11px; padding:8px 0; }
+.spatial-secondary[open] > summary { margin-bottom:6px; }
+.spatial-grid-info { font-size:10px; color:var(--muted); line-height:1.6; margin-top:14px; }
+.spatial-advanced { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
+.spatial-advanced > summary { cursor:pointer; color:var(--muted); font-size:11px; }
+.spatial-advanced .spatial-tools { margin:12px 0; }
+.spatial-advanced form { padding-top:12px!important; }
+.spatial-advanced h3 { line-height:1.6; }
+.spatial-shortcuts { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+.spatial-shortcuts dl { display:grid; grid-template-columns:50px 1fr; font-size:11px; line-height:2; color:var(--muted); margin:0; }
+.spatial-shortcuts dd { margin:0; }
+.spatial-shortcuts p { font-size:10px; color:var(--muted); margin-top:12px; }
+#croquis .spatial-label-option { flex-direction:row; align-items:center; font-size:10px; color:var(--muted); gap:6px; margin:16px 0 0; }
+.spatial-toolbar { position:sticky; top:112px; z-index:20; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface); }
+.spatial-tools { display:flex; flex-wrap:wrap; gap:8px; }
+.spatial-tool { min-height:32px; padding:6px 16px; border-radius:999px; border:1px solid var(--line); color:var(--ink); background:var(--surface); }
+.spatial-tool:hover { border-color:var(--ink); }
+.spatial-tool.active { color:var(--surface); background:var(--ink); border-color:var(--ink); }
+.spatial-toolbar-context { display:flex; gap:8px; align-items:center; min-width:0; margin-left:auto; }
+#sp-current-product { display:flex; gap:6px; align-items:center; padding:5px 10px; border:1px solid var(--line); border-radius:999px; max-width:150px; font-size:10px; }
+#sp-current-product:empty { display:none; }
+#sp-current-product span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#sp-current-product i,.spatial-product i,.spatial-legend i { width:12px; height:12px; border-radius:50%; background:var(--product-color); flex-shrink:0; border:1px solid var(--line); }
+#sp-selection-count { border-radius:999px; background:var(--ink); color:var(--surface); padding:4px 8px; font-size:10px; white-space:nowrap; }
+.spatial-zoom { display:flex; gap:4px; }
+#croquis .spatial-zoom button { min-width:28px; width:28px; min-height:28px; height:28px; padding:3px!important; border-radius:50%; }
+.spatial-canvas-wrap { flex:1; position:relative; min-height:440px; max-height:calc(100dvh - 175px); overflow:auto; padding:24px; overscroll-behavior:contain; }
+#croquis #sp-canvas { display:block; height:auto; min-height:0; min-width:0; max-width:none; margin:0 auto; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:0 1px 2px #0000000a; }
+#sp-canvas .sp-cell { fill:var(--surface); stroke:var(--line); stroke-width:1px; }
+#sp-canvas [data-sp-item] { cursor:pointer; outline:none; }
+#sp-canvas [data-sp-item] text { display:none; pointer-events:none; }
+#sp-canvas.sp-show-labels [data-sp-item] text { display:block; }
+#sp-canvas [data-sp-item]:focus-visible rect,#sp-canvas .sp-selected rect { stroke:var(--ink); stroke-width:2px; }
+#sp-canvas [data-sp-object] { cursor:grab; }
+#sp-canvas:is([data-draw-tool='brush'],[data-draw-tool='rectangle']) { cursor:crosshair; touch-action:none; user-select:none; }
+#sp-canvas[data-draw-tool='eraser'] { cursor:cell; touch-action:none; }
+#sp-canvas[data-draw-tool='move'] { touch-action:none; }
+#sp-canvas[data-draw-tool='move'] [data-sp-item] { cursor:grab; }
+#sp-gesture-status { position:sticky; bottom:12px; width:max-content; max-width:100%; margin:8px auto 0; border:1px solid var(--positive-line); border-radius:999px; padding:6px 12px; color:var(--positive); background:var(--positive-soft); font-size:11px; }
+#sp-gesture-status.invalid { color:var(--red); background:var(--red-soft); border-color:var(--red-line); }
+.spatial-range-actions { position:sticky; bottom:14px; align-self:center; display:flex; align-items:center; gap:6px; margin:0 12px 14px; padding:5px; border-radius:999px; background:var(--ink); box-shadow:0 8px 20px var(--line); z-index:25; }
+#croquis .spatial-range-actions button.primary { background:var(--surface); color:var(--ink)!important; border-color:var(--surface); }
+#croquis .spatial-range-actions .secondary { background:transparent; color:var(--surface); border-color:color-mix(in srgb,var(--surface) 35%,transparent); }
+#sp-range-count { color:var(--surface); font-size:10px; padding:0 5px; }
+.spatial-legend { display:flex; flex-wrap:wrap; gap:12px; padding:8px 16px; font-size:10px; color:var(--muted); }
+.spatial-legend > span { display:flex; align-items:center; gap:5px; }
+.spatial-section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:8px; }
+.spatial-section-head h3 { margin:0!important; }
+#croquis .spatial-section-head button { font-size:10px; min-height:26px; padding:3px 10px; white-space:nowrap; }
+#sp-products { display:flex; flex-direction:column; gap:6px; }
+#croquis .spatial-product { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; border-radius:10px; padding:8px 12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); text-align:left; }
+.spatial-product > span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.spatial-product small { font-size:10px; background:var(--raised); border-radius:999px; padding:3px 6px; }
+#croquis .spatial-product.active { background:var(--ink); border-color:var(--ink); color:var(--surface); }
+#croquis .spatial-product.active small { background:color-mix(in srgb,var(--surface) 16%,transparent); color:var(--surface); }
+.spatial-sidebar > section + section,.spatial-sidebar > .spatial-file-tools,.spatial-sidebar > .spatial-selection { border-top:1px solid var(--line); margin-top:22px!important; padding-top:20px!important; }
+#croquis .spatial-color-label { flex-direction:row; align-items:center; justify-content:space-between; }
+#croquis input[type='color'] { padding:2px; width:36px; min-height:28px; height:28px; cursor:pointer; }
+#sp-selected-editor > label input[type='color'] { width:100%; }
+#croquis .spatial-selection:has(#sp-selected-editor[hidden]) { display:none; }
+.spatial-selection .field-hint { margin-bottom:12px; font-size:10px; overflow-wrap:anywhere; }
+.spatial-selection .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+#croquis .spatial-selection h3 { line-height:1.5; }
+#croquis .spatial-receive > button { width:100%; border-color:var(--ink); margin-top:4px; }
+.spatial-product-state dl { display:grid; grid-template-columns:1fr auto; gap:10px; font-size:12px; margin:0 0 14px; }
+.spatial-product-state dt { color:var(--muted); }
+.spatial-product-state dd { margin:0; }
+.spatial-product-state progress { display:block; appearance:none; width:100%; height:5px; border:0; overflow:hidden; border-radius:99px; background:var(--raised); accent-color:var(--ink); }
+.spatial-product-state progress::-webkit-progress-bar { background:var(--raised); }
+.spatial-product-state progress::-webkit-progress-value { background:var(--ink); }
+.spatial-product-state progress::-moz-progress-bar { background:var(--ink); }
+.spatial-product-state small { display:block; color:var(--muted); font-size:10px; margin-top:8px; }
+.spatial-negative { color:var(--red); }
+.spatial-file-tools,.spatial-file-tools > div { display:grid; gap:8px; }
+.spatial-file-tools > div:has(#sp-undo) { grid-template-columns:1fr 1fr; }
+#croquis .spatial-file-tools button { width:100%; border-radius:999px; white-space:nowrap; font-size:11px; padding-inline:8px; }
+#croquis .spatial-file-tools #sp-undo.icon-action { width:100%; }
+.spatial-footer { display:flex; align-items:center; justify-content:center; min-height:40px; padding:10px; border-block:1px solid var(--line); font-size:10px; color:var(--muted); text-align:center; }
+.spatial-stock-details > summary { cursor:pointer; padding:14px 20px; color:var(--muted); font-size:11px; }
+.spatial-tables { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:0 20px 20px; }
+#croquis .spatial-stock { padding:12px!important; border:1px solid var(--line); border-radius:10px; }
+#croquis .spatial-stock .card-head { margin-bottom:12px; padding:0; }
+.spatial-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:0 20px 20px; }
+.spatial-metric { padding:12px; border:1px solid var(--line); border-radius:10px; }
+.spatial-metric small,.spatial-metric > span { display:block; font-size:10px; color:var(--muted); }
+.spatial-metric strong { display:block; font-size:18px; margin-block:5px; }
+.spatial-progress { height:4px; background:var(--raised); margin-top:8px; border-radius:99px; }
+.spatial-progress > span { display:block; height:100%; background:var(--ink); }
+.spatial-alert { padding:10px 18px; color:var(--red); background:var(--red-soft); font-size:12px; border-bottom:1px solid var(--red-line); }
+.spatial-empty { padding:60px 20px; text-align:center; color:var(--muted); font-size:12px; }
+.spatial-dialog { max-width:min(480px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--surface); }
+.spatial-dialog::backdrop { background:#0006; }
+.spatial-dialog h2 { margin-bottom:12px; }
+.spatial-dialog p { margin-bottom:18px; }
+@media(min-width:1100px){ #sp-settings-panel > summary { display:none; } }
+@media(max-width:1099px){
+ .spatial-workspace { grid-template-columns:minmax(0,1fr) 250px; grid-template-areas:'settings settings' 'plan products'; }
+ .spatial-settings { border-right:0; border-bottom:1px solid var(--line); padding:12px 16px; }
+ .spatial-settings .spatial-shortcuts,.spatial-settings .spatial-label-option { display:none!important; }
+ #sp-settings-panel > h3 { display:none; }
+ #croquis .spatial-settings #sp-geometry .row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ #sp-geometry > button { max-width:180px; }
+ .spatial-advanced { margin-top:8px; padding-top:10px; }
+ .spatial-advanced [data-sp-tool-panel] { max-width:480px; }
+ .spatial-top #sp-title { max-width:170px; }
+ .spatial-toolbar-context { width:100%; justify-content:space-between; }
+ .spatial-canvas-wrap { max-height:65dvh; }
+}
+@media(max-width:699px){
+ .spatial-workspace { grid-template-columns:1fr; grid-template-areas:'settings' 'plan' 'products'; }
+ .spatial-sidebar { border-left:0; border-top:1px solid var(--line); }
+ #croquis .spatial-top { gap:6px; padding:8px; flex-wrap:wrap; }
+ .spatial-top #sp-title { display:none; }
+ .spatial-location { max-width:none; }
+ #sp-status { display:none; }
+ #croquis .spatial-location select { font-size:11px; }
+ .spatial-toolbar { top:112px; padding:10px; }
+ .spatial-tools { gap:5px; }
+ .spatial-tool { padding:8px 12px; }
+ #croquis .spatial-settings #sp-geometry .row { grid-template-columns:1fr 1fr; }
+ #croquis .spatial-workspace button { min-height:38px; }
+ #croquis .spatial-zoom button { min-height:32px; }
+ .spatial-canvas-wrap { padding:12px; min-height:300px; max-height:62dvh; }
+ .spatial-tables,.spatial-metrics { grid-template-columns:1fr; }
+ #croquis .spatial-selection { position:fixed; bottom:0; left:0; right:0; z-index:65; max-height:52dvh; overflow:auto; padding:16px!important; border-top:1px solid var(--line); background:var(--surface); box-shadow:0 -12px 40px var(--line); }
+ #sp-products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .spatial-sidebar .spatial-receive { max-width:420px; }
+ .spatial-range-actions { gap:4px; max-width:calc(100% - 16px); }
+ #croquis .spatial-range-actions button { padding:6px 10px; }
+}
+
+.spatial-account { display:none; }
+body[data-page='croquis'] .spatial-account { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); }
+body[data-page='croquis'] .spatial-account span { overflow:hidden; text-overflow:ellipsis; }

@@ -1,0 +1,25 @@
+const {seedDemoPage}=require('./helpers/demo-fixture.cjs');
+/* Keyboard-only interactions in the shared, standalone ADMIN UI. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const url=process.env.ALFARO_DEMO_URL;assert.ok(url,'Set ALFARO_DEMO_URL');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await seedDemoPage(page,url);await page.waitForSelector('#wb-list [data-action=wbPick]');
+  const focused=()=>page.evaluate(()=>document.activeElement.id||document.activeElement.textContent.trim());
+  const initial=await page.evaluate(()=>location.hash);
+  await page.locator('#nav-bascula').focus();await page.keyboard.press('ArrowDown');assert.equal(await focused(),'nav-inventario');await page.keyboard.press('ArrowDown');assert.equal(await focused(),'nav-admin');assert.equal(await page.evaluate(()=>location.hash),initial,'Arrows must not navigate');
+  await page.keyboard.press('End');assert.equal(await page.evaluate(()=>document.activeElement.matches('.offline-tools')),true);await page.keyboard.press('ArrowDown');assert.equal(await focused(),'nav-dashboard');await page.keyboard.press('ArrowUp');assert.equal(await page.evaluate(()=>document.activeElement.matches('.offline-tools')),true);await page.keyboard.press('Enter');await page.waitForSelector('#offlineDialog[open]');
+  await page.locator('#nav-admin').focus();await page.keyboard.press('Enter');await page.waitForSelector('#movement-central:visible');
+  const sys=page.locator('.system-navigation');await sys.locator('button').first().focus();await page.keyboard.press('ArrowRight');assert.match(await focused(),/Catálogos/);assert.equal(await page.evaluate(()=>location.hash),'#/sistema/movimientos');await page.keyboard.press('Space');await page.waitForSelector('#productsPanel:visible');
+  const cats=page.locator('[aria-label=Catálogos][role=tablist]');await cats.locator('button').first().focus();await page.keyboard.press('ArrowRight');assert.equal(await focused(),'admin-bodegas');await page.keyboard.press('Enter');await page.waitForSelector('#warehousesPanel:visible');await page.keyboard.press('End');assert.equal(await focused(),'admin-operaciones');await page.keyboard.press('Enter');await page.waitForSelector('#operationsPanel:visible');
+  // Disabled and hidden buttons are never destinations, even if still in the DOM.
+  await cats.locator('button').nth(1).evaluate(b=>b.disabled=true);await cats.locator('button').first().focus();await page.keyboard.press('ArrowRight');assert.equal(await focused(),'admin-operaciones');await cats.locator('button').nth(1).evaluate(b=>{b.disabled=false;b.hidden=true;});await page.keyboard.press('ArrowLeft');assert.equal(await focused(),'admin-productos');await cats.locator('button').nth(1).evaluate(b=>b.hidden=false);
+  await page.setViewportSize({width:320,height:1000});await sys.locator('button').first().focus();await page.keyboard.press('ArrowDown');assert.match(await focused(),/Usuarios/);await page.keyboard.press('Home');assert.match(await focused(),/Movimientos/);await page.keyboard.press('End');assert.match(await focused(),/Respaldos/);await page.keyboard.press('Enter');await page.waitForSelector('#backupPanel:visible');await page.screenshot({path:'/tmp/alfaro-keyboard-320.png',fullPage:true});
+  await page.locator('#nav-bascula').focus();await page.keyboard.press('Enter');await page.waitForSelector('#wb-list [data-action=wbPick]');await page.locator('[data-route="/operacion/nueva"]').first().focus();await page.keyboard.press('Enter');await page.waitForSelector('#wb-conductor:visible');
+  await page.fill('#wb-conductor','Prueba teclado');await page.keyboard.press('ArrowLeft');assert.equal(await focused(),'wb-conductor');assert.equal(await page.inputValue('#wb-conductor'),'Prueba teclado');
+  await page.locator('#wb-operacion + [data-quick-catalog]').focus();await page.keyboard.press('Enter');await page.waitForSelector('#quickCatalogDialog[open]');await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>!!document.activeElement.closest('#quickCatalogDialog')),true);await page.keyboard.press('Escape');await page.waitForSelector('#quickCatalogDialog',{state:'hidden'});
+  await page.locator('.wizard-steps button').first().focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('[data-wizard-step="0"]').isVisible(),true);await page.keyboard.press('Enter');await page.waitForSelector('[data-wizard-step="1"]:visible');await page.keyboard.press('Home');await page.keyboard.press('Enter');await page.waitForSelector('[data-wizard-step="0"]:visible');
+  assert.deepEqual(errors,[]);console.log('Keyboard navigation passed: sidebar, tabs, catalogs, grid, wizard, native activation, hidden/disabled skipping, inputs and modal Escape/Tab.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

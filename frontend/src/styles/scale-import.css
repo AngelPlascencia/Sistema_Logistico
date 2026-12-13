@@ -1,0 +1,14 @@
+.scale-import-dialog { width:min(1100px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 24px); padding:0; }
+.scale-import-dialog[open] { display:flex; flex-direction:column; }
+.scale-import-body { overflow:auto; min-height:0; padding:16px 20px; }
+.scale-import-context { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0; }
+.scale-import-body .scroll { max-height:45dvh; }
+.scale-import-error { font-size:12px; margin:6px 0; border-left:2px solid var(--ink); padding-left:8px; white-space:normal; max-width:420px; }
+.scale-import-footer { padding:12px 20px; border-top:1px solid var(--line); }
+.scale-import-footer input { max-width:220px; }
+.scale-import-edit { width:min(850px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 24px); overflow:auto; }
+.scale-import-edit-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.scale-import-edit h2 { font-size:16px; }
+@media(max-width:650px){.scale-import-context,.scale-import-edit-fields{grid-template-columns:1fr;} .scale-import-body,.scale-import-footer{padding:12px;} }
+
+.scale-import-hours-label{display:block;max-width:480px;margin:12px 0}

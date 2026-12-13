@@ -1,0 +1,26 @@
+{
+  "name": "alfaro-marine-frontend",
+  "private": true,
+  "version": "1.20.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "build:watch": "vite build --watch",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test ../tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.2.8",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  },
+  "overrides": {
+    "esbuild": "0.28.1"
+  },
+  "dependencies": {
+    "@tesseract.js-data/spa": "1.0.0",
+    "tesseract.js": "7.0.0"
+  }
+}

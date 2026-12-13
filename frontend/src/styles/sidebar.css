@@ -1,0 +1,45 @@
+/* Permanent navigation. Palette follows the two colors selected in Sistema. */
+:root{--navigation-width:232px}
+.workspace{margin-inline-start:var(--navigation-width);min-width:0}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--navigation-width);max-width:none;height:100dvh;max-height:none;display:flex;flex-direction:column;gap:24px;padding:24px 14px max(16px,env(safe-area-inset-bottom));visibility:visible;opacity:1;transform:none;transition:none;background:var(--surface);border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;overflow:hidden;z-index:80}
+#appShell[inert] .sidebar{visibility:hidden}
+.sidebar .brand{display:flex;flex:none;align-items:center;padding:0 6px;gap:12px}
+.sidebar .brand-mark{width:40px;height:40px;background:var(--raised);color:var(--ink);border-color:var(--line);border-radius:10px}
+.sidebar .brand strong{font-size:12px;letter-spacing:1.1px}
+.sidebar .main-nav{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;overflow:auto;overscroll-behavior:contain}
+.sidebar .main-nav button{flex:none;width:100%;min-height:52px;align-items:center;gap:12px;padding:12px;text-align:left;line-height:1.35;font-size:13px}
+.sidebar .main-nav button .navigation-icon,.sidebar>.offline-tools .navigation-icon{width:24px;height:24px;flex:none}
+.sidebar .main-nav button .nav-label{display:inline;min-width:0}
+.sidebar .nav-short-label{display:none}
+.sidebar .main-nav button:focus-visible,.sidebar>.offline-tools:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.sidebar>.offline-tools{display:flex;flex:none;justify-content:flex-start;align-items:center;gap:12px;width:100%;min-height:48px;margin:0;padding:12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);white-space:normal;line-height:1.35;font-size:12px}
+.sidebar .spatial-account,.spatial-nav-backdrop,.topbar .spatial-menu{display:none!important}
+@media(max-width:1050px){
+ :root{--navigation-width:76px}
+ .sidebar{padding:20px 8px max(12px,env(safe-area-inset-bottom));gap:20px}
+ .sidebar .brand{justify-content:center;padding:0}.sidebar .brand>div{display:none}
+ .sidebar .main-nav{gap:8px}
+ .sidebar .main-nav button{flex-direction:column;justify-content:center;gap:5px;min-height:66px;padding:10px 2px;text-align:center;font-size:10px}
+ .sidebar .main-nav button .nav-label,.sidebar>.offline-tools [data-offline-label]{display:none}
+ .sidebar .nav-short-label{display:block;line-height:1.15}
+ .sidebar>.offline-tools{flex-direction:column;justify-content:center;gap:6px;padding:10px 2px;font-size:10px}
+}
+@media(max-width:600px){
+ :root{--navigation-width:60px}
+ .sidebar{padding:14px 4px max(10px,env(safe-area-inset-bottom));gap:16px}
+ .sidebar .brand-mark{width:34px;height:34px}.sidebar .brand-mark .icon{width:23px;height:23px}
+ .sidebar .main-nav button{font-size:9px;min-height:62px}
+ .sidebar .main-nav button .navigation-icon,.sidebar>.offline-tools .navigation-icon{width:23px;height:23px}
+ .workspace #mainContent{padding:12px 4px 24px}.workspace .module-page{padding:10px}
+ .workspace .topbar{padding:8px 10px;gap:8px}.workspace .topbar h1{font-size:14px}
+}
+@media print{.sidebar{display:none}.workspace{margin-inline-start:0}}
+@media(max-width:600px){
+ .workspace .entry-wizard #wb-fields .wb-unit-section>.row,.workspace .entry-wizard #wb-fields .wb-weight-section>.row{grid-template-columns:minmax(0,1fr)}
+ .sidebar .nav-short-label{overflow-wrap:anywhere}
+}
+
+.sidebar>.offline-tools.active{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+#offlineDialog{scroll-margin-top:76px}
+/* Keep focus visible when the current page already uses the inverse palette. */
+.sidebar .main-nav button.active:focus-visible,.sidebar>.offline-tools.active:focus-visible{outline-color:var(--surface);outline-offset:-4px}

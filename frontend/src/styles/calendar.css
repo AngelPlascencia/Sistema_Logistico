@@ -1,0 +1,220 @@
+.calendar-control {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.calendar-source {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.calendar-legacy {
+  display: none !important;
+}
+.calendar-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.calendar-trigger svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.calendar-trigger span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.calendar-period {
+  min-width: 190px;
+  flex: 1;
+}
+.calendar-dialog {
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  box-shadow: 0 20px 80px #0003;
+}
+.calendar-dialog::backdrop {
+  background: #0006;
+}
+.calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.calendar-heading h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.calendar-dialog button {
+  cursor: pointer;
+}
+.calendar-dialog button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.calendar-dialog .segmented {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 3px;
+  background: var(--raised);
+  border-radius: 8px;
+}
+.calendar-dialog .segmented button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 3px;
+  border-radius: 6px;
+}
+.calendar-dialog .segmented .active {
+  background: var(--ink);
+  color: var(--surface);
+}
+.calendar-navigation {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 72px 32px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.calendar-navigation button {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 24px;
+}
+.calendar-navigation input,
+.calendar-navigation select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+.calendar-days button,
+.calendar-months button {
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.calendar-days .adjacent {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.calendar-dialog .in-range {
+  background: var(--raised);
+}
+.calendar-dialog [aria-current="date"] {
+  border-color: var(--ink);
+  font-weight: 700;
+}
+.calendar-dialog .selected {
+  background: var(--ink);
+  color: var(--surface);
+  opacity: 1;
+}
+.calendar-days button:hover:not(:disabled),
+.calendar-months button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.calendar-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.calendar-months button {
+  min-height: 48px;
+  text-transform: capitalize;
+}
+#calendar-selection {
+  min-height: 36px;
+  margin: 14px 0 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-footer button {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.calendar-footer .primary {
+  margin-left: auto;
+  background: var(--ink);
+  color: var(--surface);
+}
+.spatial-load-error {
+  padding: 16px;
+  margin: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.calendar-navigation.month-navigation {
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+}
+.calendar-navigation.month-navigation input {
+  text-align: center;
+}
