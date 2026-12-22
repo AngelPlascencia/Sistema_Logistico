@@ -9,3 +9,4 @@ dist/
 **/*.dump
 backups/
 exports/
+.env*

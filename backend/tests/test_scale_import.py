@@ -131,7 +131,7 @@ class ScaleImportApiTests(unittest.TestCase):
  def setUpClass(cls):
   url=os.environ['ALFARO_TEST_DATABASE_URL']
   if not (make_url(url).database or '').startswith('alfaro_test_'):raise ValueError('Disposable test DB required')
-  cls.base=os.environ['ALFARO_TEST_IMPORT_API_URL'];cls.engine=create_engine(url);cls.token='';status,result=cls.call('/auth/login',{'username':'QA_GUI','password':'BasculaGuiTest2026'});assert status==200;cls.token=result['access_token']
+  cls.base=os.environ['ALFARO_TEST_IMPORT_API_URL'];cls.engine=create_engine(url);cls.token='';status,result=cls.call('/auth/login',{'username':'QA_GUI','password':os.getenv('ALFARO_TEST_IMPORT_PASSWORD','BasculaGuiTest2026')});assert status==200;cls.token=result['access_token']
  @classmethod
  def tearDownClass(cls):cls.engine.dispose()
  @classmethod

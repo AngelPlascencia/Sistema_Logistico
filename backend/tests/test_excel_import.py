@@ -52,7 +52,8 @@ class ImportIntegrationTests(unittest.TestCase):
   url=os.environ['ALFARO_TEST_DATABASE_URL'];parsed=make_url(url)
   if not (parsed.database or '').startswith('alfaro_test_'): raise ValueError('Disposable database required')
   cls.engine=create_engine(url);cls.base=os.environ['ALFARO_TEST_IMPORT_API_URL'];cls.token=''
-  status,data=cls.call('/auth/login',{'username':'QA_GUI','password':'BasculaGuiTest2026'})
+  cls.password=os.getenv('ALFARO_TEST_IMPORT_PASSWORD','BasculaGuiTest2026')
+  status,data=cls.call('/auth/login',{'username':'QA_GUI','password':cls.password})
   assert status==200;cls.token=data['access_token']
  @classmethod
  def tearDownClass(cls): cls.engine.dispose()
@@ -117,7 +118,7 @@ class ImportIntegrationTests(unittest.TestCase):
   preview=self.analyze(fixture(prefix,add_load));self.assertEqual(preview['error_count'],0,preview['errors']);self.assertEqual(self.confirm(preview)[0],200)
   def stock(code):return float(self.call('/movimientos/stock/disponible?producto='+prefix+'-P&bodega='+code)[1]['stock_palets'])
   self.assertEqual((stock(prefix+'-W'),stock(prefix+'-S')),(1,1))
-  self.assertEqual(self.call('/movimientos/'+prefix+'-LOAD',{'motivo':'Corrección de prueba'},'DELETE')[0],200)
+  self.assertEqual(self.call('/movimientos/'+prefix+'-LOAD',{'password':self.password,'motivo':'Corrección de prueba'},'DELETE')[0],200)
   self.assertEqual((stock(prefix+'-W'),stock(prefix+'-S')),(2,0))
   self.assertEqual(self.call('/movimientos/'+prefix+'-LOAD/reactivar',{'motivo':'Reactivación de prueba'})[0],200)
   self.assertEqual((stock(prefix+'-W'),stock(prefix+'-S')),(1,1))

@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+RUN sed -i 's|name="alfaro-api-base" content=""|name="alfaro-api-base" content="/api"|' index.html
 RUN npm run build
 
 FROM nginx:alpine

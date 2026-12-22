@@ -62,7 +62,7 @@ class ProductResolutionTests(baseline.ImportIntegrationTests):
    row=db.execute(text('SELECT palets,piezas,peso_mt,estado FROM inventory_movements WHERE id=:id'),{'id':prefix+'-M'}).one();self.assertEqual([float(x) for x in row[:3]],[2,80,2]);self.assertEqual(row[3],'VALIDO')
    adjustments=db.execute(text("SELECT id FROM inventory_movements WHERE folio_producto=:p AND tipo_movimiento LIKE 'AJUSTE%'"),{'p':pid}).scalars().all();self.assertEqual(len(adjustments),1)
   p=self.analyze(content);p=self.resolve(p,pid,pid,{k:'replace' for k in ('palets','piezas','peso_mt')});self.assertEqual(p['counts']['inventory_movements']['new'],0);self.assertEqual(self.confirm(p)[0],200)
-  self.assertEqual(self.call('/movimientos/'+adjustments[0],{'motivo':'Revertir conciliación'},'DELETE')[0],200);self.assertEqual(self.amounts(pid,wid),[2,80,2])
+  self.assertEqual(self.call('/movimientos/'+adjustments[0],{'password':self.password,'motivo':'Revertir conciliación'},'DELETE')[0],200);self.assertEqual(self.amounts(pid,wid),[2,80,2])
   p=self.analyze(content);p=self.resolve(p,pid,pid,{k:'replace' for k in ('palets','piezas','peso_mt')});self.assertEqual(self.confirm(p)[0],200);self.assertEqual(self.amounts(pid,wid),[1,20,1.5])
  def test_stale_revision_and_catalog_stock_change_cannot_commit(self):
   prefix,content=self.initial();p=self.analyze(content);resolved=self.resolve(p,prefix+'-P',prefix+'-P',{'palets':'replace','piezas':'keep','peso_mt':'keep'})
