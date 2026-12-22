@@ -20,6 +20,6 @@ async function seedDemoPage(page,url,{overview=false}={}){
  }),data);
  await page.unroute(setup,blank);
  await page.goto(url);
- if(!overview)await page.locator('#nav-bascula').click();
+ if(!overview)await page.locator('#nav-bascula:visible, #tasks [data-route="/operacion/unidades"]:visible').click();
 }
 module.exports={seedDemoPage};

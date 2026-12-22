@@ -2,10 +2,11 @@ import {demoState} from './runtime.js';
 await demoState.ready;
 await import('../frontend/src/js/main.ts');
 const health=document.getElementById('health');
-const demoStatus=()=>{if(health.textContent!=='Demo local · sin API')health.textContent='Demo local · sin API';};
+health.dataset.local='true';
+const demoStatus=()=>{if(health.textContent!=='Sin conexión')health.textContent='Sin conexión';};
 demoStatus();
 new MutationObserver(demoStatus).observe(health,{childList:true,subtree:true,characterData:true});
-document.addEventListener('alfaro:route',()=>{document.getElementById('health').textContent='Demo local · sin API';});
+document.addEventListener('alfaro:route',()=>{document.getElementById('health').textContent='Sin conexión';});
 
 const {initTransferUI}=await import('../frontend/src/js/offline/transfer-ui');
 const {canonical,encodeFiles,decodeFiles}=await import('../frontend/src/js/offline/portable');

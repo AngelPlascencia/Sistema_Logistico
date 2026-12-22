@@ -258,3 +258,7 @@ else
 actionIcons();
 
 import '../styles/pajaritos.css';
+
+import '../styles/universal.css';
+import { initTasks } from './ui/tasks';
+initTasks();

@@ -26,4 +26,16 @@ with sync_playwright() as playwright:
     page.locator('.module-tabs [data-route="/operacion/nueva"]').click(timeout=3000)
     expect(page.get_by_text("Folio báscula", exact=True).first).to_be_visible(timeout=2500)
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    for width in (320, 390, 768):
+        page.set_viewport_size({"width":width,"height":844})
+        status = page.locator("#health")
+        expect(status).to_be_visible()
+        expect(status).to_have_text("Sin conexión")
+        assert status.evaluate("e => e.scrollWidth <= e.clientWidth")
+        page.locator(".task-picker summary").click()
+        expect(page.locator("#tasks button:visible")).to_have_count(10)
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+        page.locator('#tasks [data-route="/inventario"]').click()
+        expect(page.locator("#tasks")).to_be_hidden()
+        expect(page.locator("#inv-bodega")).to_be_visible()
     browser.close()

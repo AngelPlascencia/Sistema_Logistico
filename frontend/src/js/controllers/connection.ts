@@ -35,8 +35,9 @@ export function renderConnection() {
     button.title = label;
   }
   el("health").textContent = available
-    ? "Conectado a la PC"
-    : "Sin conexión con la PC";
+    ? "En línea"
+    : "Sin conexión";
+  el("health").classList.toggle("online", available);
   el("health").classList.toggle("offline", !available);
   updateManifestButton();
 }
