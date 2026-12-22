@@ -29,19 +29,53 @@ dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:0;
 .m .paper summary{min-height:54px}
 @media(max-width:1060px){#phone:after{content:""}header b{letter-spacing:0}header b:before{margin-right:3px}.bar select{font-weight:600;padding-inline:3px}.bar button{max-width:83px;line-height:1.1}.bar{padding-inline:5px}#switch button{min-width:0}#switch button:nth-child(2){flex:1.25}.m .chartTitle{padding-inline:8px}.m .timeline input{padding:0}.m .sheet .row{gap:4px}.m .sheet button{font-size:13px;padding-inline:9px}}
 @media print{.paper details>*{display:block!important}.paper input{width:100%}}
+.cabin label{display:block;text-align:left;margin-bottom:12px}.cabin select,.cabin input{display:block;width:100%;min-height:48px}.paper,.sheet,dialog{overflow-wrap:anywhere}.m .sheet small{width:100%}.m .ticket{transform:none}.m .line{flex-wrap:wrap}
 </style>
 <header><b title="Prototipo con datos simulados">ALFARO MARINE</b><div id="switch"></div><div class="row"><small>Vista</small><button id="pc">PC</button><button id="phone" title="Frame de 390 px">Móvil</button><button id="find" aria-label="Buscar o ir rápido">⌕ /</button></div></header>
 <div class="bar"><label for="role">Rol</label><select aria-label="Rol" id="role"><option>Admin</option><option>Loading Master</option><option>Ayudante novato</option></select><label for="net">Estado</label><select aria-label="Estado" id="net"><option>Online</option><option>Offline + cola</option><option>Conflicto de ticket</option></select><button id="infra">Mapeo a infra</button></div>
 <main></main><dialog></dialog><div id="notice" role="status"></div><script>
-const $=s=>document.querySelector(s),app=$('main'),d=$('dialog'),names=['Muelle','Conciliar','Campo','Cierre'],zones=['Bodega 2','Báscula','MV Coral','Bodega 3'],xy=[[24,34],[50,55],[78,36],[23,76]]
+const $=s=>document.querySelector(s),app=$('main'),d=$('dialog'),names=['Muelle','Conciliar','Campo','Cierre'],zones=['ALM-01','Báscula','BUQ-02','ALM-03'],xy=[[24,34],[50,55],[78,36],[23,76]]
 let c=0,m=innerWidth<1061,z=0,t=2,openSheet=false,k=1,x=0,y=0,i=0,side=0,step=0,dir='',qty='',photo='',preview=false,timer
-const queue=[],log=[],rows=[['Hora','08:15','20:15'],['Cantidad','24 palets','24 piezas'],['Folio','AM-042','AM-042 × 2']],fields=['Pajaritos','MV Coral','','']
+
+const queue=[],log=[],waiting=[],op='OP-2026-001',stores=['ALM-01','ALM-03'],ship='BUQ-02'
+const products=[
+ {code:'PRD-001',name_es:'Frijol',piezas_por_palet:45,peso_mt_por_palet:1.125},
+ {code:'PRD-008',name_es:'Azúcar',piezas_por_palet:40,peso_mt_por_palet:1}
+]
+let product=0,warehouse=0,responsible='',notes=''
+function movement(n,load=false,p=product,w=warehouse){
+ const item=products[p]
+ return {estado:'VALIDO',tipo_movimiento:load?'CARGA A BUQUE':'RECEPCION BODEGA',folio_operacion:op,folio_producto:item.code,
+ bodega_origen_id:load?stores[w]:null,bodega_destino_id:load?ship:stores[w],
+ palets:n,piezas:n*item.piezas_por_palet,peso_mt:n*item.peso_mt_por_palet,
+ responsable:responsible||'Turno A',observaciones:notes,id_palet_mixto:null}
+}
+const ledger=[movement(16),movement(12,false,1,1),movement(4,true)]
+function totals(list,place,code){
+ const result={palets:0,piezas:0,peso_mt:0}
+ for(const a of list){
+ if(a.estado!=='VALIDO'||a.folio_operacion!==op||code&&a.folio_producto!==code)continue
+ const locations=Array.isArray(place)?place:[place]
+ const sign=place?Number(locations.includes(a.bodega_destino_id))-Number(locations.includes(a.bodega_origen_id)):1
+ for(const key in result)result[key]+=sign*a[key]
+ }
+ return result
+}
+const amount=a=>`${a.palets} palets · ${a.piezas} piezas · ${a.peso_mt.toFixed(3)} MT`
+const ticket={numero_unidad:7,folio_bascula:'BS-7018',placas:'82-AK-6D',fecha_entrada:'2026-06-12',hora_entrada:'08:15',fecha_salida:'2026-06-12',hora_salida:'09:06',producto:products[0].code,bodega:stores[0],operacion:op,peso_bruto_kg:26600,peso_tara_kg:8600,peso_remisiones_kg:17700,transportista:'Istmo',conductor:'Luis Pérez',origen_destino:'Veracruz',cliente_proveedor:'Granos del Sur'}
+ticket.peso_neto_kg=ticket.peso_bruto_kg-ticket.peso_tara_kg
+const excel={...ticket,hora_entrada:'20:15',numero_unidad:17,peso_remisiones_kg:18700,duplicado:true}
+const checks={hora_entrada:'Hora de entrada',numero_unidad:'Unidad',peso_remisiones_kg:'Remisiones kg',folio_bascula:'Folio'}
+const keys=Object.keys(checks),reviewed=new Set()
+let revision=0
+function invalidate(){const j=log.indexOf('Firma simulada');if(j>=0)log.splice(j,1)}
+
 const offline=()=>$('#net').selectedIndex===1,bad=()=>$('#net').selectedIndex===2,helper=()=>$('#role').selectedIndex===2
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function say(s){clearTimeout(timer);$('#notice').textContent=s;timer=setTimeout(()=>$('#notice').textContent='',2600)}
 function modal(html){d.classList.toggle("drawer",html.includes("MAPEO A INFRA"));d.innerHTML=html+'<button onclick="d.close()">Cerrar</button>';if(!d.open)d.showModal()}
 function save(s){if(bad()){say('Revisa primero el ticket en conflicto');return false}
-;(offline()?queue:log).push(s);say(offline()?'En cola local':'Guardado simulado');return true}
+invalidate();(offline()?queue:log).push(s);say(offline()?'En cola local':'Guardado simulado');return true}
 function go(n){c=n;d.close();preview=false;draw();app.scrollTop=0}
 function draw(){
  $('#switch').innerHTML=names.map((n,j)=>`<button class="${c===j?'on':''}" onclick="go(${j})">${j+1} ${n}</button>`).join('')
@@ -50,19 +84,19 @@ function draw(){
  app.innerHTML=(bad()?'<button class="err" onclick="go(1)">⚠ Conflicto de ticket · Revisar</button>':offline()||queue.length?`<button class="err" onclick="pending()">${offline()?'Sin conexión':'En línea'} · Cola (${queue.length})</button>`:'')+[dock,diff,cabin,paper][c]()
  if(!c)bind();if(c===3)signal()
 }
-function pending(){modal('<h2>Cola de la sesión</h2>'+queue.map(v=>`<p>${esc(v)}</p>`).join('')+`<button ${offline()||helper()?'disabled':''} onclick="log.push(...queue.splice(0));d.close();draw()">Simular envío</button>`)}
+function pending(){modal('<h2>Cola de la sesión</h2>'+queue.map(v=>`<p>${esc(v)}</p>`).join('')+`<button ${offline()||helper()?'disabled':''} onclick="ledger.push(...waiting.splice(0));log.push(...queue.splice(0));d.close();draw()">Simular envío</button>`)}
 $('#pc').onclick=()=>{m=false;draw()};$('#phone').onclick=()=>{m=true;draw()}
 $('#role').title='Rol de prueba'
 $('#net').title='Estado simulado'
-$('#role').onchange=()=>go(c);$('#net').onchange=()=>{if(bad()){i=0;rows[0]=['Hora','08:15','20:15']}draw()}
+$('#role').onchange=()=>go(c);$('#net').onchange=()=>{if(bad()){invalidate();i=0;excel.hora_entrada='20:15';reviewed.delete('hora_entrada')}draw()}
 const infra=[
 'Nueva ruta /muelle • spatial/ + controllers/operations.ts. GET y PUT /croquis/{code} con revisión y elementos. GET /movimientos/stock/disponible y /bascula. Mover fichas modifica el plano. Registrar carga requiere POST /movimientos/carga-buque.',
-'/sistema/importaciones • ImportadorTabs + weighbridge/ + excel-import.ts y scale-import.ts. POST /bascula/importaciones/excel y /administracion/importaciones/excel con sufijos /analizar, /resolver y /confirmar. MovimientosCentral contrasta stock, folio y revisión.',
-'/operacion/nueva y /operacion/carga • WizardEntrada, weighbridge.ts y operations.ts. offline/drafts.ts, store.ts y portable.ts para borradores. POST /bascula y /bascula/{id}/recepcion o /movimientos/carga-buque tras validar producto, operación y palets.',
-'/inventario • ReportEngine, reportes.py, documentos.py y document_preview.py. GET /documentos/vista, POST /documentos/archivos y GET /documentos/export/{extension}. Conservar encabezado, versión y origen.']
+'/sistema/importaciones • ImportadorTabs + weighbridge/ + excel-import.ts y scale-import.ts. POST /bascula/importaciones/excel y /administracion/importaciones/excel con sufijos /analizar, /resolver y /confirmar. Revisión simulada. Importación general solo ADMIN: resolver con id, revision y decisions (target, fields, quantities, reviewed). Confirmar con IMPORTAR. Sin escritura real.',
+'/operacion/nueva y /operacion/carga • WizardEntrada, weighbridge.ts y operations.ts. offline/drafts.ts, store.ts y portable.ts para borradores. POST /movimientos/recepcion o /movimientos/carga-buque tras validar producto, operación y palets.',
+'/inventario • ReportEngine, reportes.py, documentos.py y document_preview.py. GET /reportes/inventario/vista (operacion, bodega, fecha, lugar, desde, hasta, modo) y /documentos/vista, POST /documentos/archivos y GET /documentos/export/{extension}. Conservar encabezado, versión y origen.']
 $('#infra').onclick=()=>modal(`<small>MAPEO A INFRA</small><h2>${names[c]}</h2><code>${infra[c]}</code><p>router.ts → ui/access.ts → api/client.ts</p><p>Simulación local. Admin ≈ ADMIN, Loading Master ≈ SUPERVISOR y Ayudante ≈ OPERADOR limitado. Cola en memoria. Sin conexión real ni firma oficial.</p>`)
 function search(){modal('<h2>Ir rápido</h2><input placeholder="Pantalla, zona o ticket" aria-label="Buscar"><div id="results"></div>')
-let q=d.querySelector('input');q.oninput=()=>$('#results').innerHTML=[...names,...zones,'Ticket AM-042','Faltantes','Cola local'].map((v,j)=>v.toLowerCase().includes(q.value.toLowerCase())?`<button onclick="${j<4?`go(${j})`:j<8?`pick(${j-4});go(0)`:j===8?'go(1)':j===9?'go(3);missing()':'pending()'}">${v}</button>`:'').join('')
+let q=d.querySelector('input');q.oninput=()=>$('#results').innerHTML=[...names,...zones,'Ticket '+ticket.folio_bascula,'Faltantes','Cola local'].map((v,j)=>v.toLowerCase().includes(q.value.toLowerCase())?`<button onclick="${j<4?`go(${j})`:j<8?`pick(${j-4});go(0)`:j===8?'go(1)':j===9?'go(3);missing()':'pending()'}">${v}</button>`:'').join('')
 q.oninput();q.focus();q.onkeydown=e=>{if(e.key==='Enter')$('#results button')?.click()}}
 $('#find').onclick=search
 document.onkeydown=e=>{if(d.open||e.target.matches('input,select'))return
@@ -71,7 +105,9 @@ else if(c===2&&step===1&&/^\d$/.test(e.key)&&!e.altKey)digit(e.key)
 else if(/^[1-4]$/.test(e.key))go(+e.key-1)}
 function pick(j){z=j;openSheet=true;k=1;x=y=0;draw()}
 function dock(){
-let info=[`${[120,144,120][t]} palets`,'⚠ AM-042',`${t===2?24:0} cargados`,'36 palets']
+const snapshot=ledger.slice(0,t===2?ledger.length:t+1)
+const info=zones.map((b,j)=>j===1?(bad()?'⚠ ': '')+ticket.folio_bascula:totals(snapshot,b).peso_mt.toFixed(3)+' MT')
+const detail=z===1?ticket.placas+' · '+ticket.peso_neto_kg+' kg':products.map(p=>{const v=totals(snapshot,zones[z],p.code);return v.palets?p.name_es+' · '+v.palets+' palets / '+v.piezas+' piezas':''}).filter(Boolean).join(' · ')||'Sin stock'
 return `<div class="sea"><div class="world"><svg viewBox="0 0 900 600" preserveAspectRatio="none">
 <defs><pattern id="rack" width="44" height="28" patternUnits="userSpaceOnUse"><rect width="38" height="23" fill="#a7b8c3" rx="3"/></pattern><pattern id="wave" width="52" height="30" patternUnits="userSpaceOnUse"><path d="M0 10q13 -8 26 0t26 0" stroke="#70b4c0" fill="none"/></pattern></defs>
 <rect width="900" height="600" fill="url(#wave)"/><path d="M0 0H540V600H0" fill="#e9e7dc" stroke="#526877" stroke-width="10"/>
@@ -81,9 +117,9 @@ return `<div class="sea"><div class="world"><svg viewBox="0 0 900 600" preserveA
 <path d="M210 210V310H560L690 248" stroke="#bc287e" stroke-width="6" stroke-dasharray="14 6" fill="none"/></svg>
 ${zones.map((n,j)=>`<button class="pin ${j===z?'active':''} ${j===1?'alert':''}" style="left:${xy[j][0]}%;top:${xy[j][1]}%" onclick="pick(${j})">${n}<span>${info[j]}</span></button>`).join('')}</div>
 <div class="chartTitle">PAJARITOS · MUELLE 02</div><div class="zoom"><button aria-label="Acercar" onclick="scale(1.3)">＋</button><button aria-label="Alejar" onclick="scale(.77)">−</button></div></div>
-<div class="timeline">06:00<input type="range" aria-label="Hora del plano" min="0" max="2" value="${t}" onchange="t=+this.value;draw()">${['06:00 Inicio','08:15 Entrada','10:30 Carga'][t]}</div>
+<div class="timeline">06:00<input type="range" aria-label="Hora del plano" min="0" max="2" value="${t}" onchange="t=+this.value;draw()">${['Recepción 1','Recepción 2','Actual'][t]}</div>
 <div class="sheet">${m?`<button class="handle" onclick="openSheet=!openSheet;draw()">${openSheet?'⌄':'⌃'} ${zones[z]} · ${info[z]}</button>`:''}
-${!m||openSheet?`<div class="row between"><strong>${zones[z]} · ${info[z]}</strong><button onclick="go(1)">Revisar AM-042</button><button onclick="go(2)">Capturar</button><button class="go" ${helper()||t!==2?'disabled':''} onclick="move()">Mover ficha</button></div>`:''}</div>`}
+${!m||openSheet?`<div class="row between"><small>${m?detail:op}</small><strong>${zones[z]} · ${detail}</strong><button onclick="go(1)">Ver ticket</button><button onclick="if(!dir){warehouse=z===3?1:0;product=warehouse}go(2)">Capturar</button><button class="go" ${helper()||t!==2?'disabled':''} onclick="move()">Mover ficha</button></div>`:''}</div>`}
 function move(){modal(`<h2>Ubicar ${zones[z]}</h2><p>Solo cambia la posición en el plano. Stock sin cambios.</p>${['Horizontal','Vertical'].map((n,j)=>`<label>${n}<input id="p${j}" type="range" min="20" max="80" value="${xy[z][j]}"></label>`).join('')}<button class="go" onclick="if(save('Ubicar '+zones[z])){xy[z]=[+$('#p0').value,+$('#p1').value];d.close();draw()}">Aplicar posición</button>`)}
 function scale(f){k=Math.min(3,Math.max(1,k*f));let w=$('.world'),a=w.clientWidth*(k-1)/2,b=w.clientHeight*(k-1)/2;x=Math.max(-a,Math.min(x,a));y=Math.max(-b,Math.min(y,b));w.style.transform=`translate(${x}px,${y}px) scale(${k})`}
 function bind(){
@@ -96,45 +132,120 @@ if(a)scale(dist()/a);else{x+=e.clientX-p.clientX;y+=e.clientY-p.clientY;scale(1)
 s.onpointerup=s.onpointercancel=e=>pts.delete(e.pointerId)
 let h=$('.handle');if(h)h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.onpointerup=a=>{if(Math.abs(a.clientY-e.clientY)>20){openSheet=a.clientY<e.clientY;draw()}}}
 }
+
 function diff(){
-const r=rows[i]
-return `<div class="ribbon">${rows.map(([n,,,done],j)=>`<button class="${i===j?'on':''}" onclick="i=${j};draw()">L0${j+1} · ${done?'✓':n}</button>`).join('')}</div>
-${m?`<div class="row pad"><button class="${side?'':'on'}" onclick="side=0;draw()">Ticket</button><button class="${side?'on':''}" onclick="side=1;draw()">Excel</button> ${i+1} de 3</div>`:''}
-<div class="split">${!m||!side?`<div class="scan"><div class="ticket"><small>ALFARO MARINE / BÁSCULA 01</small><h2>Ticket AM-042</h2>Foto · lectura simulada<hr>Bruto 32 600 kg<br>Tara　 8 600 kg<hr>${rows.map(([n,v],j)=>`<div class="line ${i===j?'hot':''}">${n}<b>${v}</b></div>`).join('')}Neto 24 000 kg<div class="barcode"></div></div></div>`:''}
-${!m||side?`<div class="pad"><small>EXCEL / TURNO A · FILA 42</small><h1>Revisar ${r[0].toLowerCase()}</h1>${rows.map(([n,v,w],j)=>`<button style="width:100%" class="line ${v!==w?'hot':''}" onclick="i=${j};draw()">${n}<b>${w} ${v!==w?'⚠':'✓'}</b></button>`).join('')}<p>Stock en bodega · 120 palets</p><p>El ticket ya está en el historial. Conserva una sola entrada para evitar duplicar el stock.</p><button onclick="go(0)">Ver ubicación</button></div>`:''}</div>
-<footer><b style="width:100%">${r[0]} · ${r[1]} ↔ ${r[2]}</b><button ${helper()?'disabled':''} onclick="correct()">Corregir</button><button class="go" ${helper()||r[3]?'disabled':''} onclick="approve()">${r[3]?'Aprobado ✓':'Aprobar'}</button></footer>`}
-function correct(){let r=rows[i];modal(`<h2>${r[0]}</h2><p>Excel · ${r[2]}</p><p>Ticket · ${r[1]}</p><button class="go" onclick="rows[i][2]=rows[i][1];rows[i][3]=false;d.close();draw()">${i===2?'Excluir fila duplicada':'Usar dato del ticket'}</button>`)}
-function approve(){
- if(rows[i][1]!==rows[i][2])return correct()
- if(bad()&&rows[0][1]!==rows[0][2]){i=0;draw();return correct()}
- if(bad())$('#net').selectedIndex=0
- save('Lote 0'+(i+1));rows[i][3]=true
- let next=rows.findIndex(r=>!r[3]);if(next>=0)i=next
- side=0;draw()
+ const key=keys[i],delta=ticket.peso_neto_kg-excel.peso_remisiones_kg
+ const locked=helper()||offline()||reviewed.has(key)
+ const value=k=>excel[k]+(k==='folio_bascula'&&excel.duplicado?' × 2':'')
+ return `<div class="ribbon">${keys.map((k,j)=>`<button class="${i===j?'on':''}" onclick="i=${j};draw()">${reviewed.has(k)?'✓ ':''}${checks[k]}</button>`).join('')}</div>
+ ${m?`<div class="row pad"><button class="${side?'':'on'}" onclick="side=0;draw()">Ticket</button><button class="${side?'on':''}" onclick="side=1;draw()">Excel</button>${i+1} / ${keys.length}</div>`:''}
+ <div class="split">${!m||!side?`<div class="scan"><div class="ticket"><small>BÁSCULA · FOTO SIMULADA</small><h2>${ticket.folio_bascula}</h2>${ticket.placas} · ${ticket.transportista}<br>${ticket.conductor} · ${ticket.origen_destino}<br>${ticket.cliente_proveedor}<hr>${ticket.fecha_entrada} · Salida ${ticket.hora_salida}
+ ${keys.map(k=>`<div class="line ${key===k?'hot':''}">${checks[k]}<b>${ticket[k]}</b></div>`).join('')}
+ Bruto ${ticket.peso_bruto_kg} − tara ${ticket.peso_tara_kg}<br>Neto ${ticket.peso_neto_kg} kg<br>Δ remisiones ${ticket.peso_neto_kg-ticket.peso_remisiones_kg} kg<div class="barcode"></div></div></div>`:''}
+ ${!m||side?`<div class="pad"><small>EXCEL · FILA 18 · REVISIÓN ${revision}</small><h1>${checks[key]}</h1>
+ ${keys.map((k,j)=>`<button style="width:100%" class="line ${value(k)!=String(ticket[k])?'hot':''}" onclick="i=${j};draw()">${checks[k]}<b>${value(k)} ${reviewed.has(k)?'✓':''}</b></button>`).join('')}
+ <p class="${Math.abs(delta)>500?'err':'tag'}">Neto − remisiones Excel · ${delta} kg · ${Math.abs(delta)>500?'Supera 500 kg':'Dentro de tolerancia'}</p>
+ <p>${ticket.operacion} · ${ticket.producto} / ${ticket.bodega}<br>${amount(totals(ledger,ticket.bodega,ticket.producto))}</p>Recepción registrada. Revisar el archivo no mueve stock.<p><button onclick="pick(0);go(0)">Ver ubicación</button></p></div>`:''}</div>
+ <footer><b style="width:100%">${checks[key]} · ${ticket[key]} ↔ ${value(key)}</b><button ${locked?'disabled':''} onclick="correct()">Corregir</button><button class="go" ${locked?'disabled':''} onclick="approve()">${reviewed.has(key)?'Aprobado ✓':'Aprobar'}</button></footer>`
 }
+function correct(){
+ const key=keys[i]
+ modal(`<h2>${checks[key]}</h2><p>Ticket · ${ticket[key]} / Excel · ${excel[key]}</p><button class="go" onclick="resolveCell()">${key==='folio_bascula'?'Excluir duplicado':'Usar dato del ticket'}</button>`)
+}
+function resolveCell(){
+ const key=keys[i]
+ excel[key]=ticket[key]
+ if(key==='folio_bascula')excel.duplicado=false
+ revision++;invalidate();d.close();draw()
+}
+function approve(){
+ const key=keys[i]
+ if(excel[key]!==ticket[key]||key==='folio_bascula'&&excel.duplicado)return correct()
+ reviewed.add(key);invalidate();log.push('Revisión · '+checks[key])
+ if(bad()&&reviewed.size===keys.length)$('#net').selectedIndex=0
+ i=Math.max(0,keys.findIndex(k=>!reviewed.has(k)));side=0;draw()
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 let local=true
-try{let v=JSON.parse(localStorage.getItem('alfaro-concept-v1'));if(v&&['Meter','Sacar'].includes(v.dir)&&/^[0-9]{0,3}$/.test(v.qty)){dir=v.dir;qty=v.qty;step=1}}catch{local=false}
-function draft(){try{localStorage.setItem('alfaro-concept-v1',JSON.stringify({dir,qty}))}catch{local=false}draw()}
+try{let v=JSON.parse(localStorage.getItem('alfaro-concept-v2'));if(v&&['Meter','Sacar'].includes(v.dir)&&/^[0-9]{0,3}$/.test(v.qty)){dir=v.dir;qty=v.qty;product=v.product===1?1:0;warehouse=v.warehouse===1?1:0;responsible=String(v.responsible||"");notes=String(v.notes||"");step=1}}catch{local=false}
+function draft(refresh=true){invalidate();try{localStorage.setItem('alfaro-concept-v2',JSON.stringify({dir,qty,product,warehouse,responsible,notes}))}catch{local=false}if(refresh)draw()}
+function discardDraft(){
+ if(photo)URL.revokeObjectURL(photo)
+ photo=dir=notes=responsible=qty='';step=0;d.close();draft()
+}
 function digit(n){qty=n==='←'?qty.slice(0,-1):n==='C'?'':(qty+n).slice(0,3);draft()}
 function cabin(){
-let high=+qty>24
-return `<div class="cabin"><small>PASO ${step+1} DE 3 · BODEGA 2</small><progress max="3" value="${step+1}"></progress>
-${!step?`<h1>¿Qué vas a hacer?</h1><p>Palets de arroz · MV Coral</p><button class="big go" onclick="dir='Meter';step=1;draft()">↓ Meter a bodega</button><button class="big" onclick="dir='Sacar';step=1;draft()">↑ Sacar al buque</button>`:step===1?`<h1>${dir} ¿cuántos palets?</h1><div class="count">${qty||0}</div><div class="keys">${'123456789C0←'.split('').map(n=>`<button onclick="digit('${n}')">${n}</button>`).join('')}</div><p class="${high?'err':''}">${high?'🔒 Revisa la cantidad. Máximo 24 por viaje.':'Hasta 24 por viaje'}</p>`:`<h1>Foto del ticket</h1><p>${dir} ${qty} palets · Bodega 2</p>${photo?`<img alt="Foto elegida" src="${photo}">`:''}<label class="big" style="position:relative;background:white">Tomar o elegir foto<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0" onchange="if(this.files[0]){photo=URL.createObjectURL(this.files[0]);draw()}"></label>`}
-<p class="tag">${dir?(local?'✓ Borrador local · cantidad guardada':'Borrador solo en memoria'):'Listo para empezar'}</p>${photo?'<small>Foto temporal de esta sesión</small>':''}</div>
-${step?`<footer><button onclick="step--;draw()">Atrás</button><button class="go" ${high||!+qty||step===2&&!photo?'disabled':''} onclick="advance()">${step===1?'Ir a la foto':'Confirmar'}</button></footer>`:''}`}
-function advance(){if(step===1){step++;draw()}else if(save(dir+' '+qty+' palets')){URL.revokeObjectURL(photo);photo=qty=dir='';step=0;draft()}}
-const labels=['Terminal','Buque y viaje','Responsable','Observaciones'],sources=['Catálogo de bodegas','Operación activa','Registro de turno','Bitácora manual']
-function gaps(){return [...labels.slice(0,3).filter((_,j)=>!fields[j].trim()),...rows.filter(r=>!r[3]).map(r=>'Ticket · '+r[0]),...(queue.length?['Cola pendiente']:[]),...(bad()?['Ticket en conflicto']:[])]}
-function missing(){modal('<h2>Antes de firmar</h2>'+(gaps().map(s=>`<p>● ${s}</p>`).join('')||'✓ Todo completo')+'<button onclick="go(1)">Revisar ticket</button><button onclick="pending()">Ver cola</button>')}
+let high=+qty>limit(),item=products[product],route=stores[warehouse]+(dir==='Sacar'?' → '+ship:'')
+const context=op+' · '+item.name_es+' / '+route
+return `<div class="cabin"><small>PASO ${step+1} DE 3 · ${op}</small><progress max="3" value="${step+1}"></progress>
+${!step?`<h1>¿Qué vas a hacer?</h1><label>Producto<select onchange="product=+this.value;draft()">${products.map((p,j)=>`<option value="${j}" ${product===j?'selected':''}>${p.name_es} · ${p.code}</option>`).join('')}</select></label>
+<label>Almacén<select onchange="warehouse=+this.value;draft()">${stores.map((b,j)=>`<option value="${j}" ${warehouse===j?'selected':''}>${b}</option>`).join('')}</select></label>
+<p>Disponible · ${amount(totals(ledger,stores[warehouse],item.code))}</p><button class="big go" onclick="dir='Meter';step=1;draft()">↓ Meter a bodega</button><button class="big" onclick="dir='Sacar';step=1;draft()">↑ Sacar al buque</button>`:step===1?`<h1>${dir} ¿cuántos palets?</h1><small>${context} · ${amount(movement(+qty))}</small><div class="count">${qty||0}</div><div class="keys">${'123456789C0←'.split('').map(n=>`<button onclick="digit('${n}')">${n}</button>`).join('')}</div><p class="${high?'err':''}">${high?'🔒 Revisa la cantidad. Supera el límite disponible.':(dir==='Sacar'?'Disponible ':'Límite de prueba ')+limit()+' palets'}</p>`:`<h1>Foto del comprobante</h1><p>${context}<br>${amount(movement(+qty))}</p>
+<label>Responsable<input required value="${esc(responsible)}" oninput="responsible=this.value;draft(false)"></label>
+<label>Observaciones<input value="${esc(notes)}" oninput="notes=this.value;draft(false)"></label>${photo?`<img alt="Foto elegida" src="${photo}">`:''}<label class="big" style="position:relative;background:white">Tomar o elegir foto<input type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0" onchange="if(this.files[0]){photo=URL.createObjectURL(this.files[0]);draw()}"></label>`}
+<p class="tag">${dir?(local?'✓ Borrador local · cantidad guardada':'Borrador solo en memoria'):'Listo para empezar'}</p>${photo?'<small>Foto temporal de esta sesión</small>':''}${dir?`<button onclick="modal('&lt;h2&gt;¿Descartar esta captura?&lt;/h2&gt;&lt;button onclick=&quot;discardDraft()&quot;&gt;Descartar&lt;/button&gt;')">Descartar borrador</button>`:''}</div>
+${step?`<footer><button onclick="step--;draw()">Atrás</button><button class="go" ${high||!+qty||step===2&&!photo?'disabled':''} onclick="if(step===2&&!responsible.trim())say(\x27Indica el responsable\x27);else advance()">${step===1?'Ir a la foto':'Confirmar'}</button></footer>`:''}`}
+
+function advance(){
+ if(step===1){step++;draw();app.scrollTop=0;return}
+ const a=movement(+qty,dir==='Sacar')
+ if(!responsible.trim()||!photo||!+qty||+qty>limit())return
+ if(save(`${a.tipo_movimiento} · ${a.folio_producto} · ${a.bodega_origen_id||'Entrada'} → ${a.bodega_destino_id} · ${amount(a)} · ${responsible} ${notes}`)){
+ ;(offline()?waiting:ledger).push(a)
+ t=2;discardDraft()
+ }
+}
+function limit(){
+ // Las cargas en cola reservan stock. Las recepciones pendientes aún no lo aportan.
+ return dir==='Sacar'?totals([...ledger,...waiting.filter(a=>a.bodega_origen_id)],stores[warehouse],products[product].code).palets:24
+}
+const labels=['Lugar','Fecha','Responsable','Observaciones'],sources=['Reporte · lugar','Reporte · fecha','Firma del turno','Bitácora manual'],header=['Pajaritos',ticket.fecha_entrada,'','']
+function gaps(){
+ return [...labels.slice(0,3).filter((_,j)=>!header[j].trim()),
+ ...keys.filter(k=>!reviewed.has(k)).map(k=>ticket.folio_bascula+' · '+checks[k]),
+ ...queue.map(q=>'Sin enviar · '+q),...(dir?['Borrador · '+dir+' '+qty+' palets']:[]),...(bad()?['Ticket en conflicto']:[])]
+}
+function balance(){
+ const valid=ledger.filter(a=>a.estado==='VALIDO'&&a.folio_operacion===op)
+ const line=(label,a)=>`<p><strong>${label}</strong><br>${amount(a)}</p>`
+ return `<details open><summary>${op} · ${valid.length} movimientos válidos</summary>
+ ${line('Recepción',totals(valid.filter(a=>!a.bodega_origen_id)))}
+ ${line('Carga a buque · '+ship,totals(valid,ship))}
+ ${line('Existencias en almacenes',totals(valid,stores))}
+ <hr>${[...stores,ship].map(b=>products.map(p=>{
+ const a=totals(valid,b,p.code)
+ return a.palets?line(`${b} / ${p.code} · ${p.name_es}`,a):''
+ }).join('')).join('')}</details>
+ <details open><summary>Pendientes de sesión · ${gaps().length}</summary><div id="remaining"></div></details>`
+}
+
+
+
+function missing(){modal('<h2>Antes de firmar</h2>'+(gaps().map(s=>`<p>● ${esc(s)}</p>`).join('')||'✓ Todo completo')+'<button onclick="go(1)">Revisar ticket</button><button onclick="pending()">Ver cola</button>'+(dir?'<button onclick="go(2)">Retomar borrador</button>':''))}
 function paper(){
-return `<article class="paper"><div class="row between"><b>⚓ ALFARO MARINE</b><small>CIERRE 042 / TURNO A · SIMULACIÓN</small></div><hr><h1>Bitácora de embarque</h1><p id="signal"></p>
-<div class="columns">${labels.map((s,j)=>`<details ${!m||preview||j===2?'open':''}><summary>${s} · ${fields[j]?'✓':j===3?'Opcional':'Pendiente'}</summary><small>${sources[j]}</small><input aria-label="${s}" value="${esc(fields[j])}" placeholder="Escribe aquí" ${preview||helper()?'readonly':''} onchange="log.push(labels[+this.dataset.index]+' editado')" data-index="${j}" oninput="edit(this,${j})"></details>`).join('')}</div>
-<details open><summary>Balance de palets · Bodega 2</summary><small>Movimientos válidos / AM-042</small>${['Inicio|120','Recepción|+24','Carga a buque|−24','Existencia final|120'].map(v=>`<div class="line">${v.replace('|','<b>')}</b></div>`).join('')}</details>
+return `<article class="paper"><div class="row between"><b>⚓ ALFARO MARINE</b><small>CIERRE DE INVENTARIO / TURNO A · SIMULACIÓN</small></div><hr><h1>Existencias y carga a buque</h1><p id="signal"></p>
+<div class="columns">${labels.map((s,j)=>`<details ${!m||preview||j===2?'open':''}><summary>${s} · ${header[j]?'✓':j===3?'Opcional':'Pendiente'}</summary><small>${sources[j]}</small><input type="${j===1?'date':'text'}" aria-label="${s}" value="${esc(header[j])}" placeholder="Escribe aquí" ${preview||helper()?'readonly':''} onchange="log.push(labels[+this.dataset.index]+' editado')" data-index="${j}" oninput="edit(this,${j})"></details>`).join('')}</div>
+${balance()}
 <p>Responsable de turno __________________</p><small>Registro de cambios</small><p>${log.map(esc).join(' · ')||'Versión inicial'}</p></article>
 <footer>${preview?'<button onclick="go(3)">Volver</button><button class="go" onclick="window.print()">Imprimir / PDF</button>':`<button onclick="missing()">Faltantes</button><button class="go" onclick="preview=true;draw();app.scrollTop=0">Vista previa PDF</button>${m?'':'<button id="sign" onclick="signReport()">Firmar</button>'}`}</footer>`}
-function signReport(){if(save('Firma simulada'))draw()}
-function edit(el,j){if(log.includes('Firma simulada'))log.splice(log.indexOf('Firma simulada'),1);fields[j]=el.value;el.parentElement.querySelector('summary').textContent=labels[j]+' · '+(el.value.trim()?'✓':j===3?'Opcional':'Pendiente');signal()}
-function signal(){let n=gaps().length;$('#signal').className=n?'err':'tag';$('#signal').textContent=n?`● ${n} faltantes para firma`:'● Listo para firma';if($('#sign'))$('#sign').disabled=!!n||helper()||offline()||log.includes('Firma simulada')}
+function signReport(){if(!gaps().length&&!offline()&&!helper()&&save('Firma simulada'))draw()}
+function edit(el,j){if(log.includes('Firma simulada'))log.splice(log.indexOf('Firma simulada'),1);header[j]=el.value;el.parentElement.querySelector('summary').textContent=labels[j]+' · '+(el.value.trim()?'✓':j===3?'Opcional':'Pendiente');signal()}
+function signal(){$('#remaining').textContent=gaps().join(' • ')||'Sin pendientes';let n=gaps().length;$('#signal').className=n?'err':'tag';$('#signal').textContent=n?`● ${n} faltantes para firma`:'● Listo para firma';if($('#sign'))$('#sign').disabled=!!n||helper()||offline()||log.includes('Firma simulada')}
 draw()
 console.log(`1 Muelle · router.ts necesita ruta espacial y conservar zoom al navegar.
 2 Conciliación · api/client.ts requiere validar revisión y duplicados antes de confirmar.
