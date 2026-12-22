@@ -1,6 +1,6 @@
-# Demo ADMIN sin API — 1.20.0
+# ALFARO MARINE · Simulador local
 
-Interfaz de la versión estable de `main`.
+Pulsa **Rol** en la barra superior para comparar ADMIN, SUPERVISOR, OPERADOR y CONSULTA. Para restringir al operador, elige una operación activa y al menos una tarea. Guarda antes de cambiar de rol. La selección dura durante la sesión de la pestaña. Los datos son compartidos y los permisos simulados.
 
 Descarga **ALFARO_ADMIN_DEMO.zip**, extrae su contenido y abre
 **ALFARO_ADMIN_DEMO.html** con Chrome o Edge actualizados. Basta ese HTML: no necesita
@@ -22,7 +22,7 @@ no se vuelve a pedir al recargar. Puedes cambiar los nombres en Sistema → Cat�
 - Los cuatro módulos y las diez vistas existentes de la interfaz real: Operación, Inventario y
   reportes y Sistema. Calendarios, diálogos, drawers, tablas y temas.
 - Empezar con catálogos e inventarios vacíos: crea tus productos, ubicaciones y
-  operaciones, o importa tus Excel. Solo se conserva la identidad local ADMIN.
+  operaciones, o importa tus Excel. Las identidades simuladas se eligen desde el botón Rol.
 - Escanear fotos reales de tickets o tablas de báscula sin API ni Internet: selección
   de imagen, giro, recorte, contraste y autollenado con el mismo lector de la PWA.
 - Recibir una unidad: completar el wizard, agregar líneas y confirmar mercancía con

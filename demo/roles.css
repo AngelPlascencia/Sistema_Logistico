@@ -1,0 +1,16 @@
+#demoRole{background:#e0f2fe;color:#0b3656;font-size:12px;min-height:36px;border:1px solid #7dd3fc;padding:6px 12px;border-radius:8px}
+#rolePicker{width:min(470px,94vw);max-height:90dvh;overflow:auto;padding:22px;border:0;border-radius:16px;color:var(--ink);background:var(--surface)}
+#rolePicker::backdrop{background:#071b32a8}
+#rolePicker form{display:grid;gap:12px}
+#rolePicker :is(h2,p,fieldset,label){margin:0}
+#rolePicker small{letter-spacing:1px;font-weight:700}
+#rolePicker p{font-size:14px;line-height:1.5}
+#rolePicker .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+#rolePicker :is(.choices,.permissions) label{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:8px;min-height:44px;padding:8px;border:1px solid var(--line)}
+#rolePicker label:has(:checked){background:#e0f2fe;color:#075985;border-color:#0284c7}
+#rolePicker input{width:18px;height:18px;min-height:0;margin:0}
+#rolePicker fieldset{min-width:0;padding:10px}
+#rolePicker select{width:100%;margin:6px 0}
+#rolePicker footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#rolePicker button{min-height:44px}
+@media(max-width:640px){#appShell .topbar .userbar{flex-wrap:wrap}#demoRole{min-height:44px;font-size:11px;padding:5px}}

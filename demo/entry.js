@@ -27,6 +27,7 @@ demoState.beforeReset=async()=>{resetting=true;await flushDrafts();await savingJ
 apiEvents.addEventListener('drafts-changed',()=>{if(resetting)return;if(saving){again=true;return;}saving=true;savingJob=(async()=>{do{again=false;await demoState.saveDrafts(await draftRecords());}while(again);})().catch(()=>toast('No se pudo guardar la sesión local. Descarga un archivo de trabajo.','error')).finally(()=>saving=false);});
 const workProvider={mode:'demo',scope:()=>document.getElementById('appShell').inert?null:'demo-v1',read:readWork,validate:async records=>{const {recordsState}=await import('./state.js');recordsState(records);},
  apply:async(records,baseline)=>{
+  if(demoState.role()==='CONSULTA')throw Error('Consulta solo permite leer los datos.')
   if(canonical(await readWork())!==baseline)throw Error('La demo cambió durante la revisión.');
   const {recordsState}=await import('./state.js');recordsState(records);
   await demoState.apply(records,canonical(await demoState.read()));
